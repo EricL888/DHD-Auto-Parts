@@ -1,0 +1,33 @@
+
+:root {
+  --primary-red: #b72025;      /* 品牌主红色，用于按钮、重点标题、悬停状态 */
+  --dark-red: #8a1a1a;         /* 深红色，用于页脚背景和次要强调 */
+  --black: #1a1a1a;            /* 纯黑偏灰，主文本颜色 */
+  --dark-gray: #333333;        /* 辅助文字与深色边框 */
+  --light-gray: #f9f9f9;       /* 区块堆叠交替背景色 1 */
+  --mid-gray: #f4f4f4;         /* 区块堆叠交替背景色 2 */
+  --border-color: #e5e5e5;     /* 浅色分割线 */
+  --max-width: 1200px;
+  --font-sans: 'Helvetica Neue', Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: var(--font-sans);
+  color: var(--black);
+  background-color: #ffffff;
+  line-height: 1.6;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}

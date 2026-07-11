@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths({ paginate }) {
+  const allPosts = (await getCollection('posts')).sort(
+    (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf()
+  );
+  return paginate(allPosts, { pageSize: 12 });
+}
+
+const { page } = Astro.props;
+---
+<BaseLayout title="EV Parts Buying Guides & Resources - Kylin EV Parts" description="Technical guides and sourcing insights for EV aftermarket parts.">
+  <section class="list-page">
+    <div class="list-header">
+      <h1>EV Parts Buying Guides & Resources</h1>
+      <p>{page.total} articles — Page {page.currentPage} of {page.lastPage}</p>
+    </div>
+    <div class="blog-grid">
+      {page.data.map((post) => {
+        const img = post.data.local_image
+          ? `/images/${post.data.local_image}`
+          : post.data.featured_image
+          ? post.data.featured_image
+          : null;
+        return (
+          <div class="blog-card">
+            {img && <img src={img} alt={post.data.title} class="blog-card-img" />}
+            <div class="blog-card-body">
+              <h4>{post.data.title}</h4>
+              <p class="blog-card-date">{new Date(post.data.date).toLocaleDateString()}</p>
+              <a href={`/blog/${post.data.slug}`} class="blog-card-link">Read Guide</a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+    <div class="pagination">
+      {page.url.prev && <a href={page.url.prev} class="page-link">&lt; Previous</a>}
+      <span class="page-current">Page {page.currentPage} / {page.lastPage}</span>
+      {page.url.next && <a href={page.url.next} class="page-link">Next &gt;</a>}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .list-page { max-width: var(--max-width); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  .list-header { text-align: center; margin-bottom: 3rem; }
+  .list-header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .list-header p { color: var(--dark-gray); font-size: 0.95rem; }
+  .blog-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 3rem; }
+  @media(min-width: 768px) { .blog-grid { grid-template-columns: repeat(3, 1fr); } }
+  .blog-card { background: #fff; border: 1px solid var(--border-color); display: flex; flex-direction: column; }
+  .blog-card-img { width: 100%; height: 200px; object-fit: cover; }
+  .blog-card-body { padding: 1.2rem; }
+  .blog-card-body h4 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+  .blog-card-date { font-size: 0.8rem; color: var(--dark-gray); margin-bottom: 0.8rem; }
+  .blog-card-link { color: var(--primary-red); font-weight: bold; font-size: 0.9rem; }
+  .pagination { display: flex; justify-content: center; align-items: center; gap: 1.5rem; }
+  .page-link { color: var(--primary-red); font-weight: bold; }
+  .page-current { color: var(--dark-gray); font-size: 0.9rem; }
+</style>

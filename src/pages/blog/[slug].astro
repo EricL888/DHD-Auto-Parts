@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.data.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+
+const imageSrc = post.data.local_image
+  ? `/images/${post.data.local_image}`
+  : post.data.featured_image
+  ? post.data.featured_image
+  : null;
+---
+<BaseLayout title={`${post.data.title} - Kylin EV Parts Blog`} description={post.data.content ? post.data.content.substring(0, 150) : ""}>
+  <article class="blog-wrapper">
+    <div class="breadcrumb">
+      <a href="/">Home</a> &gt; <a href="/blog">Blog</a> &gt; <span>Article</span>
+    </div>
+    <header class="post-header">
+      {post.data.tags && post.data.tags.length > 0 && (
+        <div class="tags-list">
+          {post.data.tags.map((tag) => <span class="tag-badge">#{tag}</span>)}
+        </div>
+      )}
+      <h1 class="post-title">{post.data.title}</h1>
+      <div class="post-meta">
+        Published on <span>{new Date(post.data.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+      </div>
+    </header>
+    {imageSrc && (
+      <div class="featured-image-container">
+        <img src={imageSrc} alt={post.data.title} class="featured-img" />
+      </div>
+    )}
+    <div class="post-content">
+      {post.data.content && (
+        <div class="rich-text">
+          {post.data.content.split('\n').map((paragraph) => {
+            if (paragraph.trim() === '') return null;
+            return <p>{paragraph}</p>;
+          })}
+        </div>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .blog-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+  .breadcrumb {
+    font-size: 0.85rem;
+    color: var(--dark-gray);
+    margin-bottom: 2rem;
+  }
+  .post-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .tags-list {
+    margin-bottom: 0.8rem;
+  }
+  .tag-badge {
+    background-color: var(--mid-gray);
+    color: var(--dark-gray);
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+    margin: 0 0.2rem;
+    border-radius: 3px;
+  }
+  .post-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--black);
+    margin-bottom: 1rem;
+  }
+  .post-meta {
+    font-size: 0.9rem;
+    color: var(--dark-gray);
+  }
+  .featured-image-container {
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--border-color);
+  }
+  .featured-img {
+    width: 100%;
+    max-height: 450px;
+    object-fit: cover;
+  }
+  .post-content {
+    line-height: 1.8;
+    font-size: 1.1rem;
+    color: #333;
+  }
+  .rich-text p {
+    margin-bottom: 1.5rem;
+  }
+</style>

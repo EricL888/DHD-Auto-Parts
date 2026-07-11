@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages
+    .filter((p) => p.data.slug !== 'blog')
+    .map((p) => ({
+      params: { slug: p.data.slug },
+      props: { page: p },
+    }));
+}
+
+const { page } = Astro.props;
+---
+<BaseLayout title={`${page.data.title} - Kylin EV Parts`} description={page.data.content ? page.data.content.substring(0, 150) : page.data.title}>
+  <article class="static-page">
+    <div class="breadcrumb">
+      <a href="/">Home</a> &gt; <span>{page.data.title}</span>
+    </div>
+    <h1 class="page-title">{page.data.title}</h1>
+    <div class="page-content">
+      {page.data.content && (
+        <div class="rich-text">
+          {page.data.content.split('\n').map((paragraph) => {
+            if (paragraph.trim() === '') return null;
+            return <p>{paragraph}</p>;
+          })}
+        </div>
+      )}
+      {!page.data.content && (
+        <p class="empty-note">Content for this page is being updated. Please contact us for more information.</p>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .static-page { max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  .breadcrumb { font-size: 0.85rem; color: var(--dark-gray); margin-bottom: 1.5rem; }
+  .page-title { font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--black); }
+  .page-content { line-height: 1.8; font-size: 1.05rem; color: #333; }
+  .rich-text p { margin-bottom: 1.4rem; }
+  .empty-note { color: var(--dark-gray); font-style: italic; }
+</style>
