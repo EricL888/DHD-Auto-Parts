@@ -1,13 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategorySidebar from '../../components/CategorySidebar.astro';
+import { buildCategoryTree } from '../../lib/categories';
 
 export async function getStaticPaths({ paginate }) {
   const allProducts = await getCollection('products');
   return paginate(allProducts, { pageSize: 24 });
 }
-
 const { page } = Astro.props;
+
+const allProducts = await getCollection('products');
+const tree = buildCategoryTree(allProducts);
 ---
 <BaseLayout title="All Products - Kylin EV Parts" description="Browse our full catalog of EV aftermarket parts for Tesla, BYD, and other leading brands.">
   <section class="list-page">
@@ -16,34 +20,39 @@ const { page } = Astro.props;
       <p>{page.total} products found — Page {page.currentPage} of {page.lastPage}</p>
     </div>
 
-    <div class="product-grid">
-      {page.data.map((prod) => {
-        const img = prod.data.local_images && prod.data.local_images.length > 0
-          ? `/images/${prod.data.local_images[0]}`
-          : prod.data.images && prod.data.images.length > 0
-          ? prod.data.images[0]
-          : null;
-        return (
-          <div class="product-card">
-            {img && <img src={img} alt={prod.data.title} class="card-img" />}
-            <div class="card-body">
-              <h4>{prod.data.title}</h4>
-              <p>{prod.data.short_description || "High-quality aftermarket replacement part."}</p>
-              <a href={`/products/${prod.data.slug}`} class="card-link">View Details &gt;</a>
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <div class="list-layout">
+      <CategorySidebar tree={tree} activePathSlugs={[]} />
 
-    <div class="pagination">
-      {page.url.prev && <a href={page.url.prev} class="page-link">&lt; Previous</a>}
-      <span class="page-current">Page {page.currentPage} / {page.lastPage}</span>
-      {page.url.next && <a href={page.url.next} class="page-link">Next &gt;</a>}
+      <div class="list-main">
+        <div class="product-grid">
+          {page.data.map((prod) => {
+            const img = prod.data.local_images && prod.data.local_images.length > 0
+              ? `/images/${prod.data.local_images[0]}`
+              : prod.data.images && prod.data.images.length > 0
+              ? prod.data.images[0]
+              : null;
+            return (
+              <div class="product-card">
+                {img && <img src={img} alt={prod.data.title} class="card-img" />}
+                <div class="card-body">
+                  <h4>{prod.data.title}</h4>
+                  <p>{prod.data.short_description || "High-quality aftermarket replacement part."}</p>
+                  <a href={`/products/${prod.data.slug}`} class="card-link">View Details &gt;</a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div class="pagination">
+          {page.url.prev && <a href={page.url.prev} class="page-link">&lt; Previous</a>}
+          <span class="page-current">Page {page.currentPage} / {page.lastPage}</span>
+          {page.url.next && <a href={page.url.next} class="page-link">Next &gt;</a>}
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
-
 <style>
   .list-page {
     max-width: var(--max-width);
@@ -63,6 +72,16 @@ const { page } = Astro.props;
     color: var(--dark-gray);
     font-size: 0.95rem;
   }
+  .list-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  @media (min-width: 900px) {
+    .list-layout {
+      grid-template-columns: 240px 1fr;
+    }
+  }
   .product-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -73,7 +92,7 @@ const { page } = Astro.props;
     .product-grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media(min-width: 1024px) {
-    .product-grid { grid-template-columns: repeat(4, 1fr); }
+    .list-layout .product-grid { grid-template-columns: repeat(3, 1fr); }
   }
   .product-card {
     background: #fff;
