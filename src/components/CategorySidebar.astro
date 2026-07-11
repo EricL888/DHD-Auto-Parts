@@ -1,0 +1,108 @@
+---
+import type { CategoryNode } from "../lib/categories";
+
+interface Props {
+  tree: CategoryNode;
+  activePathSlugs: string[];
+}
+
+const { tree, activePathSlugs } = Astro.props;
+
+function isActive(node: CategoryNode) {
+  return (
+    node.pathSlugs.length <= activePathSlugs.length &&
+    node.pathSlugs.every((s, i) => s === activePathSlugs[i])
+  );
+}
+---
+<aside class="sidebar">
+  <div class="sidebar-title">Browse categories</div>
+
+  {tree.children.map((brand) => (
+    <div class="cat-group">
+      <a
+        href={`/products/category/${brand.pathSlugs.join("/")}`}
+        class={`cat-brand ${isActive(brand) ? "active" : ""}`}
+      >
+        <span>{brand.name}</span>
+        <span class="count">{brand.productCount}</span>
+      </a>
+
+      {brand.children.length > 0 && (
+        <div class="cat-children">
+          {brand.children.map((child) => (
+            <a
+              href={`/products/category/${child.pathSlugs.join("/")}`}
+              class={`cat-item ${isActive(child) ? "active" : ""}`}
+            >
+              <span>{child.name}</span>
+              <span class="count">{child.productCount}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  ))}
+</aside>
+
+<style>
+  .sidebar {
+    font-family: var(--font-body, sans-serif);
+  }
+  .sidebar-title {
+    font-family: var(--font-display, sans-serif);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel, #4a4e54);
+    border-bottom: 2px solid var(--ink, #15110f);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .cat-group {
+    margin-top: 18px;
+  }
+  .cat-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 4px;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink, #15110f);
+    text-decoration: none;
+  }
+  .cat-brand.active,
+  .cat-brand:hover {
+    color: var(--red, #c8102e);
+  }
+  .cat-children {
+    margin-left: 8px;
+    border-left: 1px solid var(--line, #dcd8ce);
+    padding-left: 10px;
+  }
+  .cat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 4px;
+    font-size: 14px;
+    color: var(--ink, #15110f);
+    text-decoration: none;
+    border-bottom: 1px solid var(--paper-2, #f1eee7);
+  }
+  .cat-item:hover,
+  .cat-item.active {
+    color: var(--red, #c8102e);
+  }
+  .cat-item.active {
+    font-weight: 600;
+  }
+  .count {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    color: var(--steel-light, #7a7e84);
+  }
+</style>
