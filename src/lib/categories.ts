@@ -1,240 +1,114 @@
----
-import { getCollection } from "astro:content";
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-import CategorySidebar from "../../../components/CategorySidebar.astro";
-import {
-  buildCategoryTree,
-  findNodeByPathSlugs,
-  flattenNodes,
-  productMatchesPath,
-} from "../../../lib/categories";
+// 分类树完全从真实产品数据（每个产品的 categories 数组）动态生成，
+// 不写死任何分类名称，深度可以是 2 级也可以是 3 级，不会因为数据变化而报错。
 
-export async function getStaticPaths() {
-  const products = await getCollection("products");
-  const tree = buildCategoryTree(products);
-  const allNodes = flattenNodes(tree).filter((n) => n.pathSlugs.length > 0);
+export const UNCATEGORIZED_NAME = "Uncategorized";
 
-  return allNodes.map((node) => ({
-    params: { path: node.pathSlugs.join("/") },
-    props: { pathSlugs: node.pathSlugs },
-  }));
+export interface CategoryNode {
+  name: string;
+  slug: string;
+  pathSlugs: string[];
+  pathNames: string[];
+  children: CategoryNode[];
+  productCount: number;
 }
 
-const { pathSlugs } = Astro.props as { pathSlugs: string[] };
-
-const products = await getCollection("products");
-const tree = buildCategoryTree(products);
-const node = findNodeByPathSlugs(tree, pathSlugs);
-
-if (!node) {
-  return Astro.redirect("/products");
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-const categoryProducts = products.filter((p) =>
-  productMatchesPath(p.data.categories, node.pathNames)
-);
+interface ProductLike {
+  data: {
+    categories?: string[] | null;
+  };
+}
 
-const mainImage = (product: (typeof products)[number]) =>
-  product.data.local_images && product.data.local_images.length > 0
-    ? `/images/${product.data.local_images[0]}`
-    : product.data.images && product.data.images.length > 0
-    ? product.data.images[0]
-    : null;
----
-<BaseLayout title={`${node.name} - Kylin EV Parts`}>
-  <div class="layout">
-    <CategorySidebar tree={tree} activePathSlugs={pathSlugs} />
+function getOrCreateChild(node: CategoryNode, name: string): CategoryNode {
+  const slug = slugify(name);
+  let child = node.children.find((c) => c.slug === slug);
+  if (!child) {
+    child = {
+      name,
+      slug,
+      pathSlugs: [...node.pathSlugs, slug],
+      pathNames: [...node.pathNames, name],
+      children: [],
+      productCount: 0,
+    };
+    node.children.push(child);
+  }
+  return child;
+}
 
-    <main>
-      <div class="breadcrumb">
-        <a href="/products">Products</a>
-        {node.pathNames.map((name, i) => (
-          <span>
-            {" / "}
-            <a href={`/products/category/${pathSlugs.slice(0, i + 1).join("/")}`}>
-              {name}
-            </a>
-          </span>
-        ))}
-      </div>
+export function buildCategoryTree(products: ProductLike[]): CategoryNode {
+  const root: CategoryNode = {
+    name: "All products",
+    slug: "",
+    pathSlugs: [],
+    pathNames: [],
+    children: [],
+    productCount: 0,
+  };
 
-      <div class="main-head">
-        <h1>{node.name}</h1>
-        <span class="result-count">{categoryProducts.length} items</span>
-      </div>
+  for (const product of products) {
+    const rawCats = product.data.categories;
+    const cats = rawCats && rawCats.length > 0 ? rawCats : [UNCATEGORIZED_NAME];
 
-      {node.children.length > 0 && (
-        <div class="subcats">
-          {node.children.map((child) => (
-            <a
-              href={`/products/category/${child.pathSlugs.join("/")}`}
-              class="subcat-card"
-            >
-              <span>{child.name}</span>
-              <span class="count">{child.productCount}</span>
-            </a>
-          ))}
-        </div>
-      )}
-
-      {categoryProducts.length === 0 ? (
-        <p class="empty-state">
-          No products in this category yet.
-        </p>
-      ) : (
-        <div class="grid">
-          {categoryProducts.map((product) => {
-            const img = mainImage(product);
-            return (
-              <a href={`/products/${product.data.slug}`} class="card">
-                <div class="card-media">
-                  {img ? (
-                    <img src={img} alt={product.data.title} loading="lazy" />
-                  ) : (
-                    <div class="placeholder" />
-                  )}
-                </div>
-                <div class="card-body">
-                  <div class="card-name">{product.data.title}</div>
-                  {product.data.price && (
-                    <div class="card-price">{product.data.price}</div>
-                  )}
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      )}
-    </main>
-  </div>
-</BaseLayout>
-
-<style>
-  .layout {
-    max-width: 1280px;
-    margin: 32px auto 60px;
-    padding: 0 32px;
-    display: grid;
-    grid-template-columns: 250px 1fr;
-    gap: 36px;
-  }
-  .breadcrumb {
-    font-size: 11px;
-    color: var(--steel-light, #7a7e84);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-  .breadcrumb a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .breadcrumb a:hover {
-    color: var(--red, #c8102e);
-  }
-  .main-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    border-bottom: 1px solid var(--line, #dcd8ce);
-    padding-bottom: 14px;
-    margin-bottom: 18px;
-  }
-  .main-head h1 {
-    font-family: var(--font-display, sans-serif);
-    font-size: 26px;
-    font-weight: 600;
-    margin: 0;
-  }
-  .result-count {
-    font-family: var(--font-mono, monospace);
-    font-size: 12px;
-    color: var(--steel, #4a4e54);
-  }
-  .subcats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 24px;
-  }
-  .subcat-card {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border: 1px solid var(--line, #dcd8ce);
-    text-decoration: none;
-    color: var(--ink, #15110f);
-    font-size: 13px;
-  }
-  .subcat-card:hover {
-    border-color: var(--red, #c8102e);
-    color: var(--red, #c8102e);
-  }
-  .subcat-card .count {
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    color: var(--steel-light, #7a7e84);
-  }
-  .empty-state {
-    color: var(--steel, #4a4e54);
-    font-size: 14px;
-    padding: 40px 0;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  .card {
-    display: block;
-    background: #fff;
-    border: 1px solid var(--line, #dcd8ce);
-    text-decoration: none;
-    color: inherit;
-  }
-  .card:hover {
-    border-color: var(--red, #c8102e);
-  }
-  .card-media {
-    aspect-ratio: 1 / 1;
-    background: var(--paper-2, #f1eee7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .card-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .placeholder {
-    width: 56px;
-    height: 56px;
-    border: 2px dashed var(--line, #dcd8ce);
-    border-radius: 4px;
-  }
-  .card-body {
-    padding: 12px 14px;
-  }
-  .card-name {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.35;
-    margin-bottom: 6px;
-  }
-  .card-price {
-    font-family: var(--font-mono, monospace);
-    font-size: 14px;
-    color: var(--red-dark, #8c0b20);
-  }
-  @media (max-width: 900px) {
-    .layout {
-      grid-template-columns: 1fr;
-    }
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
+    let node = root;
+    node.productCount++;
+    for (const rawName of cats) {
+      const name = rawName.trim();
+      if (!name) continue;
+      node = getOrCreateChild(node, name);
+      node.productCount++;
     }
   }
-</style>
+
+  function sortChildren(node: CategoryNode) {
+    node.children.sort((a, b) => {
+      if (a.name === UNCATEGORIZED_NAME) return 1;
+      if (b.name === UNCATEGORIZED_NAME) return -1;
+      return b.productCount - a.productCount;
+    });
+    node.children.forEach(sortChildren);
+  }
+  sortChildren(root);
+
+  return root;
+}
+
+export function findNodeByPathSlugs(
+  root: CategoryNode,
+  pathSlugs: string[]
+): CategoryNode | null {
+  let node = root;
+  for (const slug of pathSlugs) {
+    const next = node.children.find((c) => c.slug === slug);
+    if (!next) return null;
+    node = next;
+  }
+  return node;
+}
+
+export function flattenNodes(node: CategoryNode): CategoryNode[] {
+  return [node, ...node.children.flatMap(flattenNodes)];
+}
+
+// 判断某个产品是否属于某个分类节点（前缀匹配，
+// 这样品牌级页面会自动包含它下面所有子分类的产品）
+export function productMatchesPath(
+  productCategories: string[] | null | undefined,
+  pathNames: string[]
+): boolean {
+  const cats =
+    productCategories && productCategories.length > 0
+      ? productCategories.map((c) => c.trim())
+      : [UNCATEGORIZED_NAME];
+
+  if (pathNames.length > cats.length) return false;
+  return pathNames.every((name, i) => cats[i] === name);
+}
