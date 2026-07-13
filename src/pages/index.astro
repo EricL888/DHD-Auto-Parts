@@ -115,10 +115,14 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
+  /* 带有防眩光遮罩的自适应背景图 Hero 样式 */
   .hero-section {
-    background-color: var(--black);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), url('/images/hero-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     color: #fff;
-    padding: 5rem 1.5rem;
+    padding: 6.5rem 1.5rem;
     text-align: center;
     border-bottom: 5px solid var(--primary-red);
   }
