@@ -35,45 +35,69 @@ const isContactPage = page.data.slug === 'contact';
 
       {isContactPage && (
         <section class="contact-form-section">
-          <h2>Send Us an Direct Inquiry</h2>
+          <h2>Send Us a Direct Inquiry</h2>
           <p class="form-intro">Please fill in your sourcing requirements below. Our sales representative will respond to your registered email address within 24 business hours.</p>
           
-          <!-- 请将下方 action 中的 "YOUR_FORMSPREE_ID" 替换为您在 Formspree.io 创建的免费表单 ID -->
-          <form action="https://formspree.io/f/YOUR_FORMSPREE_ID" method="POST" class="inquiry-form">
+          <!-- 成功提交后的定制提示语，默认由 Formspree SDK 自动控制显隐 -->
+          <div data-fs-success class="form-success-msg">
+            <div class="success-icon">✓</div>
+            <h3>Inquiry Submitted Successfully!</h3>
+            <p>Thank you for contacting DHD EV Parts. Your specifications have been forwarded to our B2B sales team. We will contact you at your business email address shortly.</p>
+          </div>
+
+          <!-- 全局错误信息显示区 -->
+          <div data-fs-error class="form-global-error-msg"></div>
+
+          <!-- B2B 询盘表单 -->
+          <form id="dhd-inquiry-form" class="inquiry-form">
             <div class="form-group-row">
               <div class="form-group">
                 <label for="name">Contact Name *</label>
-                <input type="text" id="name" name="name" required placeholder="Your full name" />
+                <input type="text" id="name" name="name" data-fs-field required placeholder="Your full name" />
+                <span data-fs-error="name" class="field-error"></span>
               </div>
               <div class="form-group">
                 <label for="email">Business Email *</label>
-                <input type="email" id="email" name="email" required placeholder="e.g. buyer@company.com" />
+                <input type="email" id="email" name="email" data-fs-field required placeholder="e.g. buyer@company.com" />
+                <span data-fs-error="email" class="field-error"></span>
               </div>
             </div>
 
             <div class="form-group-row">
               <div class="form-group">
                 <label for="phone">WhatsApp / Telephone *</label>
-                <input type="text" id="phone" name="phone" required placeholder="e.g. +1 234 567 890" />
+                <input type="text" id="phone" name="phone" data-fs-field required placeholder="e.g. +1 234 567 890" />
+                <span data-fs-error="phone" class="field-error"></span>
               </div>
               <div class="form-group">
                 <label for="company">Company Name</label>
-                <input type="text" id="company" name="company" placeholder="e.g. DHD Auto Parts Trading" />
+                <input type="text" id="company" name="company" data-fs-field placeholder="e.g. DHD Auto Parts Trading" />
+                <span data-fs-error="company" class="field-error"></span>
               </div>
             </div>
 
             <div class="form-group">
               <label for="target-vehicle">Target EV Platforms / Models</label>
-              <input type="text" id="target-vehicle" name="target_vehicle" placeholder="e.g. Tesla Model Y (2023), BYD Atto 3" />
+              <input type="text" id="target-vehicle" name="target_vehicle" data-fs-field placeholder="e.g. Tesla Model Y (2023), BYD Atto 3" />
+              <span data-fs-error="target_vehicle" class="field-error"></span>
             </div>
 
             <div class="form-group">
               <label for="message">Detailed Sourcing Requirements (SKUs, Part Numbers or Quantities) *</label>
-              <textarea id="message" name="message" rows="6" required placeholder="Describe the parts, quantities, or OEM reference numbers you are searching for..."></textarea>
+              <textarea id="message" name="message" rows="6" data-fs-field required placeholder="Describe the parts, quantities, or OEM reference numbers you are searching for..."></textarea>
+              <span data-fs-error="message" class="field-error"></span>
             </div>
 
-            <button type="submit" class="submit-btn">Submit Sourcing Request</button>
+            <button type="submit" data-fs-submit-btn class="submit-btn">Submit Sourcing Request</button>
           </form>
+
+          <!-- 载入 Formspree Ajax SDK -->
+          <script is:inline>
+            window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+            // 配置您的专属 Endpoint ID: mwvgkylz
+            formspree('initForm', { formElement: '#dhd-inquiry-form', formId: 'mwvgkylz' });
+          </script>
+          <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
         </section>
       )}
 
@@ -92,7 +116,7 @@ const isContactPage = page.data.slug === 'contact';
   .rich-text p { margin-bottom: 1.4rem; }
   .empty-note { color: var(--dark-gray); font-style: italic; }
 
-  /* Interactive Form Styling */
+  /* 表单区域样式 */
   .contact-form-section {
     margin-top: 3rem;
     padding-top: 2rem;
@@ -146,6 +170,14 @@ const isContactPage = page.data.slug === 'contact';
     border-color: var(--primary-red);
     background: #fff;
   }
+
+  /* 错误文本提示样式 */
+  .field-error {
+    font-size: 0.8rem;
+    color: var(--primary-red);
+    margin-top: 0.1rem;
+  }
+
   .submit-btn {
     align-self: flex-start;
     background-color: var(--primary-red);
@@ -159,5 +191,45 @@ const isContactPage = page.data.slug === 'contact';
   }
   .submit-btn:hover {
     background-color: var(--dark-red);
+  }
+  .submit-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+
+  /* 提交成功提示卡片 */
+  .form-success-msg {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 1.5rem;
+    border-radius: 6px;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .success-icon {
+    font-size: 2rem;
+    color: #16a34a;
+    margin-bottom: 0.5rem;
+  }
+  .form-success-msg h3 {
+    color: #16a34a;
+    margin-bottom: 0.5rem;
+  }
+  .form-success-msg p {
+    color: #15803d;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* 全局错误提示卡片 */
+  .form-global-error-msg {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 1rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
   }
 </style>
