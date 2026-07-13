@@ -13,8 +13,11 @@ const recentPosts = allPosts.slice(0, 2);
   
   <section class="hero-section">
     <div class="hero-content">
-      <h1 class="hero-title">ONE-STOP EV PARTS SUPPLIER FOR TESLA, BYD, AND EMERGING EV BRANDS</h1>
-      <p class="hero-subtitle">Over 2500 fast-moving SKUs for aftermarket repair, body parts, lighting, suspension, HVAC, interior parts, and accessories.</p>
+      <!-- 搜索引擎优化（SEO）保留：文字在视觉上隐藏，但搜索引擎爬虫可抓取 -->
+      <h1 class="sr-only">ONE-STOP EV PARTS SUPPLIER FOR TESLA, BYD, AND EMERGING EV BRANDS</h1>
+      <p class="sr-only">Over 2500 fast-moving SKUs for aftermarket repair, body parts, lighting, suspension, HVAC, interior parts, and accessories.</p>
+      
+      <!-- 按钮精准定位在下方马路空白区域 -->
       <div class="hero-ctas">
         <a href="/about" class="btn-primary">Learn Our Profile</a>
         <a href="/contact" class="btn-secondary">Request Catalog</a>
@@ -115,59 +118,98 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
-  /* 带有防眩光遮罩的自适应背景图 Hero 样式 */
+  /* 完美的自适应背景大图 Hero 样式 */
   .hero-section {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), url('/images/hero-bg.png');
+    background-image: url('/images/hero-bg.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    color: #fff;
-    padding: 6.5rem 1.5rem;
-    text-align: center;
+    width: 100%;
+    /* 采用 1920:800 的原始比例，确保在大屏上图片内容不被裁切 */
+    aspect-ratio: 1920 / 800; 
+    min-height: 420px; /* 移动端保底高度 */
+    position: relative;
     border-bottom: 5px solid var(--primary-red);
   }
+  
   .hero-content {
-    max-width: 900px;
-    margin: 0 auto;
+    position: absolute;
+    bottom: 5%; /* 精确将按钮定位到下方白色马路空白区 */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    text-align: center;
+    z-index: 10;
   }
-  .hero-title {
-    font-size: 2.2rem;
-    font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 1.5rem;
-    letter-spacing: -0.5px;
-  }
-  @media(min-width: 768px) {
-    .hero-title {
-      font-size: 3rem;
-    }
-  }
-  .hero-subtitle {
-    font-size: 1.2rem;
-    margin-bottom: 2.5rem;
-    color: rgba(255,255,255,0.85);
-  }
+  
   .hero-ctas {
     display: flex;
     justify-content: center;
-    gap: 1rem;
+    gap: 1.5rem;
     flex-wrap: wrap;
   }
+
+  /* 红色主按钮 */
   .btn-primary {
     background-color: var(--primary-red);
     color: #fff;
-    padding: 0.8rem 2rem;
+    padding: 0.85rem 2.5rem;
     font-weight: bold;
+    border-radius: 4px;
+    box-shadow: 0 4px 15px rgba(183, 32, 37, 0.4);
+    transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
   }
+  .btn-primary:hover {
+    background-color: var(--dark-red);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(183, 32, 37, 0.6);
+  }
+
+  /* 深色次按钮 - 确保在白色背景图上清晰醒目 */
   .btn-secondary {
-    border: 2px solid #fff;
+    background-color: #1a1a1a;
     color: #fff;
-    padding: 0.8rem 2rem;
+    border: 1px solid #1a1a1a;
+    padding: 0.85rem 2.5rem;
     font-weight: bold;
+    border-radius: 4px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
   }
-  .btn-primary:hover, .btn-secondary:hover {
-    opacity: 0.9;
+  .btn-secondary:hover {
+    background-color: #333333;
+    border-color: #333333;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   }
+
+  /* SEO 视觉隐藏技术 */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* 移动端适配 */
+  @media (max-width: 768px) {
+    .hero-section {
+      min-height: 350px;
+    }
+    .hero-content {
+      bottom: 8%;
+    }
+    .btn-primary, .btn-secondary {
+      padding: 0.7rem 1.8rem;
+      font-size: 0.9rem;
+    }
+  }
+
   .intro-block {
     background-color: var(--light-gray);
     padding: 4rem 1.5rem;
