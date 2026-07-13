@@ -4,7 +4,7 @@ export interface Props {
   title: string;
   description?: string;
 }
-const { title, description = "Kylin EV Parts - One-Stop EV Parts Supplier for Tesla, BYD and other leading EV brands." } = Astro.props;
+const { title, description = "DHD EV Parts - One-Stop EV Parts Supplier for Tesla, BYD and other leading EV brands." } = Astro.props;
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -25,7 +25,7 @@ const navLinks = [
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a href="/" class="logo">KYLIN <span>EV PARTS</span></a>
+      <a href="/" class="logo">DHD <span>EV PARTS</span></a>
       <nav class="main-nav">
         <ul>
           {navLinks.map((link) => (
@@ -43,8 +43,8 @@ const navLinks = [
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-col">
-        <h4>Kylin EV Parts</h4>
-        <p>Based in Guangzhou, we supply aftermarket EV parts for Tesla, BYD and other leading brands worldwide.</p>
+        <h4>DHD EV Parts</h4>
+        <p>Specialized in supply chain optimization for new energy vehicle components, serving global distributors and workshops with standardized EV parts structures.</p>
       </div>
       <div class="footer-col">
         <h4>Quick Links</h4>
@@ -55,13 +55,15 @@ const navLinks = [
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Contact</h4>
-        <p>Guangzhou, China</p>
-        <a href="/contact" class="footer-cta">Request Catalog &gt;</a>
+        <h4>Contact Us</h4>
+        <p style="margin-bottom: 0.5rem;"><strong>Email:</strong> <a href="mailto:eric@dhd-mfg.com">eric@dhd-mfg.com</a></p>
+        <p style="margin-bottom: 0.5rem;"><strong>WhatsApp/Tel:</strong> <a href="https://wa.me/8617156076767" target="_blank">+86 171 5607 6767</a></p>
+        <p><strong>Add:</strong> No. 2688 Desheng Road, Qiantang District, Hangzhou, Zhejiang Province, China</p>
+        <a href="/contact" class="footer-cta">Submit Sourcing Request &gt;</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; {new Date().getFullYear()} Kylin EV Parts. All rights reserved.</p>
+      <p>&copy; {new Date().getFullYear()} DHD Auto Trading Co., Ltd. All rights reserved.</p>
     </div>
   </footer>
 </body>
