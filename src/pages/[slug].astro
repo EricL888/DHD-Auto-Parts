@@ -13,13 +13,16 @@ export async function getStaticPaths() {
 }
 
 const { page } = Astro.props;
+const isContactPage = page.data.slug === 'contact';
 ---
-<BaseLayout title={`${page.data.title} - Kylin EV Parts`} description={page.data.content ? page.data.content.substring(0, 150) : page.data.title}>
+<BaseLayout title={`${page.data.title} - DHD EV Parts`} description={page.data.content ? page.data.content.substring(0, 150) : page.data.title}>
   <article class="static-page">
     <div class="breadcrumb">
       <a href="/">Home</a> &gt; <span>{page.data.title}</span>
     </div>
+    
     <h1 class="page-title">{page.data.title}</h1>
+    
     <div class="page-content">
       {page.data.content && (
         <div class="rich-text">
@@ -29,12 +32,58 @@ const { page } = Astro.props;
           })}
         </div>
       )}
-      {!page.data.content && (
+
+      {isContactPage && (
+        <section class="contact-form-section">
+          <h2>Send Us an Direct Inquiry</h2>
+          <p class="form-intro">Please fill in your sourcing requirements below. Our sales representative will respond to your registered email address within 24 business hours.</p>
+          
+          <!-- 请将下方 action 中的 "YOUR_FORMSPREE_ID" 替换为您在 Formspree.io 创建的免费表单 ID -->
+          <form action="https://formspree.io/f/YOUR_FORMSPREE_ID" method="POST" class="inquiry-form">
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="name">Contact Name *</label>
+                <input type="text" id="name" name="name" required placeholder="Your full name" />
+              </div>
+              <div class="form-group">
+                <label for="email">Business Email *</label>
+                <input type="email" id="email" name="email" required placeholder="e.g. buyer@company.com" />
+              </div>
+            </div>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="phone">WhatsApp / Telephone *</label>
+                <input type="text" id="phone" name="phone" required placeholder="e.g. +1 234 567 890" />
+              </div>
+              <div class="form-group">
+                <label for="company">Company Name</label>
+                <input type="text" id="company" name="company" placeholder="e.g. DHD Auto Parts Trading" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="target-vehicle">Target EV Platforms / Models</label>
+              <input type="text" id="target-vehicle" name="target_vehicle" placeholder="e.g. Tesla Model Y (2023), BYD Atto 3" />
+            </div>
+
+            <div class="form-group">
+              <label for="message">Detailed Sourcing Requirements (SKUs, Part Numbers or Quantities) *</label>
+              <textarea id="message" name="message" rows="6" required placeholder="Describe the parts, quantities, or OEM reference numbers you are searching for..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Sourcing Request</button>
+          </form>
+        </section>
+      )}
+
+      {!page.data.content && !isContactPage && (
         <p class="empty-note">Content for this page is being updated. Please contact us for more information.</p>
       )}
     </div>
   </article>
 </BaseLayout>
+
 <style>
   .static-page { max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
   .breadcrumb { font-size: 0.85rem; color: var(--dark-gray); margin-bottom: 1.5rem; }
@@ -42,4 +91,73 @@ const { page } = Astro.props;
   .page-content { line-height: 1.8; font-size: 1.05rem; color: #333; }
   .rich-text p { margin-bottom: 1.4rem; }
   .empty-note { color: var(--dark-gray); font-style: italic; }
+
+  /* Interactive Form Styling */
+  .contact-form-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+  }
+  .contact-form-section h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+    color: var(--black);
+  }
+  .form-intro {
+    font-size: 0.95rem;
+    color: var(--dark-gray);
+    margin-bottom: 2rem;
+  }
+  .inquiry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  .form-group-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+  @media(min-width: 600px) {
+    .form-group-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--black);
+  }
+  .form-group input, .form-group textarea {
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: #fdfdfd;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-red);
+    background: #fff;
+  }
+  .submit-btn {
+    align-self: flex-start;
+    background-color: var(--primary-red);
+    color: #fff;
+    border: none;
+    padding: 0.9rem 2rem;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+  .submit-btn:hover {
+    background-color: var(--dark-red);
+  }
 </style>
