@@ -21,6 +21,10 @@ const navLinks = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content={description} />
   <title>{title}</title>
+  
+  <!-- 显式声明图标路径，强制浏览器一次性正确加载，避免新旧图标闪烁切换 -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
 </head>
 <body>
   <header class="site-header">
