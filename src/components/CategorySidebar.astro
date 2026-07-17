@@ -16,7 +16,10 @@ function isActive(node: CategoryNode) {
 }
 ---
 <aside class="sidebar">
-  <!-- 使用原生 HTML5 details 标签，PC端默认展开 (open)，移动端由浏览器原生控制折叠，零JS报错风险 -->
+  <!-- 
+    使用 HTML5 原生 details 元素
+    PC端默认呈展开状态 (open)
+  -->
   <details class="sidebar-details" open>
     <summary class="sidebar-summary">
       <span>Browse categories</span>
@@ -55,12 +58,25 @@ function isActive(node: CategoryNode) {
   </details>
 </aside>
 
+<script>
+  // 客户端轻量自适应：当检测为小屏设备（移动端）时，自动移除 open 属性实现默认折叠，PC端不受影响
+  const detailsEl = document.querySelector('.sidebar-details');
+  if (detailsEl && window.innerWidth <= 900) {
+    detailsEl.removeAttribute('open');
+  }
+</script>
+
 <style>
   .sidebar {
     font-family: var(--font-body, sans-serif);
   }
 
-  /* 移除 Chrome / Safari / Firefox 默认的 summary 黑色三角标记 */
+  /* 强力安全兜底：当 details 关闭时，强制隐藏其内部除 summary 之外的所有子元素，100% 避免样式冲突 */
+  details:not([open]) > *:not(summary) {
+    display: none !important;
+  }
+
+  /* 移除 summary 默认的黑色三角标记 */
   details summary::-webkit-details-marker {
     display: none;
   }
@@ -70,8 +86,8 @@ function isActive(node: CategoryNode) {
   }
 
   /* 
-    PC端默认排版：
-    呈现为您最初的扁平标题，禁用点击折叠
+    PC端样式：
+    呈现为您最初的扁平标题风格，不可折叠
   */
   .sidebar-summary {
     font-family: var(--font-display, sans-serif);
@@ -83,7 +99,7 @@ function isActive(node: CategoryNode) {
     padding-bottom: 8px;
     margin-bottom: 8px;
     cursor: default;
-    pointer-events: none; /* 电脑端不可点按折叠 */
+    pointer-events: none; /* 电脑大屏禁用点按折叠 */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -162,7 +178,7 @@ function isActive(node: CategoryNode) {
       margin-bottom: 0;
       font-weight: 700;
       cursor: pointer;
-      pointer-events: auto; /* 开启点击折叠功能 */
+      pointer-events: auto; /* 手机端开启原生的点击折叠 */
     }
 
     .sidebar-summary .toggle-arrow {
@@ -173,7 +189,7 @@ function isActive(node: CategoryNode) {
       transition: transform 0.2s ease;
     }
 
-    /* 纯 CSS 匹配 HTML5 原生展开状态，秒级旋转箭头 */
+    /* 纯 CSS 匹配原生 open 展开状态，微动旋转箭头 */
     details[open] .toggle-arrow {
       transform: rotate(180deg);
     }
