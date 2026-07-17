@@ -241,7 +241,7 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
-  /* 电脑端大屏逻辑保持完美定位 */
+  /* 恢复最初的定位与大图设计 */
   .hero-section {
     background-image: url('/images/hero-bg.png');
     background-size: cover;
@@ -256,7 +256,7 @@ const recentPosts = allPosts.slice(0, 2);
   
   .hero-content {
     position: absolute;
-    bottom: 5%;
+    bottom: 5%; /* 按钮位于海报最底部空白马路处 */
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
@@ -316,52 +316,30 @@ const recentPosts = allPosts.slice(0, 2);
   }
 
   /* 
-    移动端微调：
-    将响应断点统一提升为 900px（与侧栏彻底同步），按钮规格微调为超精致矮扁型，并强制不换行
+    最可靠的手机端大图按钮缩放：
+    保留原先的 absolute 地图定位，仅等比例缩小 Padding 和字体，并将按钮稍微向下贴近马路边缘
   */
-  @media (max-width: 900px) {
+  @media (max-width: 768px) {
     .hero-section {
-      aspect-ratio: auto; 
-      min-height: auto; 
-      
-      background-image: url('/images/hero-bg.png');
-      background-size: 100% auto; 
-      background-position: top center;
-      background-repeat: no-repeat;
-      
-      padding-top: 41.67%; 
-      
-      display: block; 
-      border-bottom: none;
+      min-height: 220px; /* 降低手机端保底高度，确保比例和谐不拉伸 */
     }
-    
     .hero-content {
-      position: static; 
-      transform: none;
-      width: 100%;
-      padding: 1.1rem 1rem; /* 稍微压缩高度，更精致 */
-      background-color: #1a1a1a; 
-      border-bottom: 5px solid var(--primary-red); 
-      box-sizing: border-box;
+      bottom: 3%; /* 稍微下移，正好稳稳地压在最底部的马路空白处，不遮挡车头 */
     }
-    
     .hero-ctas {
-      display: flex;
-      justify-content: center;
-      gap: 0.6rem; /* 更加紧凑的间距 */
+      gap: 0.6rem;
     }
-    
     .btn-primary, .btn-secondary {
-      padding: 0.6rem 0.8rem; /* 精致矮扁比例 */
-      font-size: 0.75rem; /* 微调至更小比例，防止溢出 */
+      padding: 0.55rem 0.9rem; /* 矮扁、精致的高级感比例 */
+      font-size: 0.72rem; /* 精确缩减字号 */
       font-weight: 700;
       letter-spacing: 0.2px;
-      border-radius: 4px;
-      flex: 1;
-      max-width: 125px; /* 收窄最大宽度，使视觉比例更协调 */
+      border-radius: 3px;
+      flex: none;
+      width: 115px; /* 精巧的最大宽幅限制，在手机端形成漂亮的双按钮并排 */
       text-align: center;
       box-sizing: border-box;
-      white-space: nowrap; /* 确保文字绝不意外折行 */
+      white-space: nowrap;
     }
   }
 
@@ -520,7 +498,7 @@ const recentPosts = allPosts.slice(0, 2);
     transform: translateY(-1px);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 768px) {
     .quick-platforms {
       flex-direction: column;
       align-items: flex-start;
