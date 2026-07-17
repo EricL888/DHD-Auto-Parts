@@ -241,7 +241,7 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
-  /* 电脑端保留优雅的覆盖层布局 */
+  /* 电脑端大屏逻辑保持完美定位 */
   .hero-section {
     background-image: url('/images/hero-bg.png');
     background-size: cover;
@@ -316,41 +316,49 @@ const recentPosts = allPosts.slice(0, 2);
   }
 
   /* 
-    移动端深度优化：
-    将按钮剥离成下方独立的实体黑色条带，完美避免遮挡背景图中的车辆与配件结构 
+    手机端彻底不遮挡背景图优化：
+    使用 padding-top 开启完美的独立比例空间，将按钮绝对排他性地推到背景图的最下方
   */
   @media (max-width: 768px) {
     .hero-section {
-      aspect-ratio: 1920 / 800; /* 严格缩放，保证大图比例极度精准 */
+      aspect-ratio: auto; /* 移除保底比率限制 */
       min-height: auto; 
-      background-size: contain; 
-      background-position: center top;
-      display: flex;
-      flex-direction: column;
-      border-bottom: none; /* 移除容器底部红线，由按钮模块底部接管 */
+      
+      /* 只有 padding-top 的区域绘制背景图，比例 800/1920 = 41.67% */
+      background-image: url('/images/hero-bg.png');
+      background-size: 100% auto; 
+      background-position: top center;
+      background-repeat: no-repeat;
+      
+      padding-top: 41.67%; /* 完美的自适应大图预留区，内部绝无任何元素遮挡 */
+      
+      display: block; 
+      border-bottom: none;
     }
+    
     .hero-content {
-      position: relative; /* 从绝对定位脱离出来 */
-      bottom: auto;
-      left: auto;
+      position: static; /* 彻底变为常规文档流排版 */
       transform: none;
       width: 100%;
-      padding: 1.5rem;
-      background-color: #1a1a1a; /* 配合系统配色的炭黑色底衬 */
-      border-bottom: 5px solid var(--primary-red); /* 品牌红色底线移动至此 */
+      padding: 1.5rem 1rem;
+      background-color: #1a1a1a; /* 黑色条带 */
+      border-bottom: 5px solid var(--primary-red); /* 红边移至条带底部 */
       box-sizing: border-box;
     }
+    
     .hero-ctas {
       display: flex;
       justify-content: center;
       gap: 1rem;
     }
+    
     .btn-primary, .btn-secondary {
-      padding: 0.75rem 1rem;
+      padding: 0.75rem 1.2rem;
       font-size: 0.85rem;
-      flex: 1; /* 两大核心按钮平分宽度，呈现专业App质感 */
+      flex: 1;
       max-width: 160px;
       text-align: center;
+      box-sizing: border-box;
     }
   }
 
