@@ -47,23 +47,52 @@ const recentPosts = allPosts.slice(0, 2);
         <p>Rather than simply trading parts, we collaborate with leading domestic OE and aftermarket manufacturers to establish structured inventories based on vehicle platforms, helping distributors scale their market presence systematically.</p>
       </div>
       <div class="intro-badge-area">
+        <!-- 优势卡片 1：SKUs 零件箱图标 -->
         <div class="badge-card">
-          <h3>2,500+</h3>
-          <p>Active SKUs</p>
+          <div class="badge-icon-wrapper">
+            <svg viewBox="0 0 24 24" class="badge-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <div class="badge-text-wrapper">
+            <h3>2,500+</h3>
+            <p>Active SKUs</p>
+          </div>
         </div>
+
+        <!-- 优势卡片 2：杭州枢纽定位地球图标 -->
         <div class="badge-card">
-          <h3>Hangzhou</h3>
-          <p>Logistics & Tech Hub</p>
+          <div class="badge-icon-wrapper">
+            <svg viewBox="0 0 24 24" class="badge-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <div class="badge-text-wrapper">
+            <h3>Hangzhou</h3>
+            <p>Logistics & Tech Hub</p>
+          </div>
         </div>
+
+        <!-- 优势卡片 3：合规资质证书盾牌图标 -->
         <a href="/about#certifications" class="badge-card">
-          <h3>ISO / TS</h3>
-          <p>Verified Factory Partners</p>
+          <div class="badge-icon-wrapper">
+            <svg viewBox="0 0 24 24" class="badge-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div class="badge-text-wrapper">
+            <h3>ISO / TS</h3>
+            <p>Verified Factory Partners</p>
+          </div>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- 特斯拉配件展示区 (已过滤：仅展示 Tesla 产品) -->
+  <!-- 特斯拉配件展示区 (已实现产品对齐与高度恒定) -->
   <section class="showcase-section white-bg">
     <div class="section-header">
       <h2>TESLA AFTERMARKET PARTS</h2>
@@ -78,7 +107,9 @@ const recentPosts = allPosts.slice(0, 2);
           : null;
         return (
           <div class="product-card">
-            {img && <img src={img} alt={prod.data.title} class="card-img" />}
+            <div class="card-img-wrapper">
+              {img && <img src={img} alt={prod.data.title} class="card-img" />}
+            </div>
             <div class="card-body">
               <h4>{prod.data.title}</h4>
               <p>{prod.data.short_description || "High-quality aftermarket replacement part."}</p>
@@ -90,7 +121,7 @@ const recentPosts = allPosts.slice(0, 2);
     </div>
   </section>
 
-  <!-- 比亚迪配件展示区 (已过滤：仅展示 BYD 产品，代替原有的占位框) -->
+  <!-- 比亚迪配件展示区 (已实现产品展示、高度对齐) -->
   <section class="showcase-section gray-bg">
     <div class="section-header">
       <h2>BYD REPLACEMENT PARTS</h2>
@@ -107,7 +138,9 @@ const recentPosts = allPosts.slice(0, 2);
             : null;
           return (
             <div class="product-card">
-              {img && <img src={img} alt={prod.data.title} class="card-img" />}
+              <div class="card-img-wrapper">
+                {img && <img src={img} alt={prod.data.title} class="card-img" />}
+              </div>
               <div class="card-body">
                 <h4>{prod.data.title}</h4>
                 <p>{prod.data.short_description || "High-quality aftermarket replacement part."}</p>
@@ -162,23 +195,22 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
-  /* 完美的自适应背景大图 Hero 样式 */
+  /* 自适应背景大图 Hero 样式 */
   .hero-section {
     background-image: url('/images/hero-bg.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     width: 100%;
-    /* 采用 1920:800 的原始比例，确保在大屏上图片内容不被裁切 */
     aspect-ratio: 1920 / 800; 
-    min-height: 420px; /* 移动端保底高度 */
+    min-height: 420px;
     position: relative;
     border-bottom: 5px solid var(--primary-red);
   }
   
   .hero-content {
     position: absolute;
-    bottom: 5%; /* 精确将按钮定位到下方白色马路空白区 */
+    bottom: 5%;
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
@@ -193,7 +225,6 @@ const recentPosts = allPosts.slice(0, 2);
     flex-wrap: wrap;
   }
 
-  /* 红色主按钮 */
   .btn-primary {
     background-color: var(--primary-red);
     color: #fff;
@@ -209,7 +240,6 @@ const recentPosts = allPosts.slice(0, 2);
     box-shadow: 0 6px 20px rgba(183, 32, 37, 0.6);
   }
 
-  /* 深色次按钮 - 确保在白色背景图上清晰醒目 */
   .btn-secondary {
     background-color: #1a1a1a;
     color: #fff;
@@ -227,7 +257,6 @@ const recentPosts = allPosts.slice(0, 2);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   }
 
-  /* SEO 视觉隐藏技术 */
   .sr-only {
     position: absolute;
     width: 1px;
@@ -240,7 +269,6 @@ const recentPosts = allPosts.slice(0, 2);
     border: 0;
   }
 
-  /* 移动端适配 */
   @media (max-width: 768px) {
     .hero-section {
       min-height: 350px;
@@ -285,32 +313,61 @@ const recentPosts = allPosts.slice(0, 2);
     font-size: 1.05rem;
     color: var(--dark-gray);
   }
+
+  /* 优势卡片区排版精细化 (方案二) */
   .intro-badge-area {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.2rem;
     justify-content: center;
   }
   .badge-card {
     background: #fff;
-    padding: 1.5rem;
+    padding: 1.2rem 1.5rem;
     border: 1px solid var(--border-color);
     border-left: 5px solid var(--primary-red);
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
     color: inherit;
     text-decoration: none;
-    display: block;
-    transition: box-shadow 0.2s, transform 0.2s;
+    transition: box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+  .badge-icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #fbf1f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .badge-svg-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--primary-red);
+  }
+  .badge-text-wrapper {
+    text-align: left;
   }
   .badge-card h3 {
-    font-size: 1.8rem;
-    color: var(--primary-red);
-    margin-bottom: 0.2rem;
+    font-size: 1.5rem;
+    color: var(--black);
+    margin: 0;
+    line-height: 1.2;
+    font-weight: 800;
+  }
+  .badge-card p {
+    font-size: 0.85rem;
+    color: var(--dark-gray);
+    margin: 2px 0 0 0;
   }
   a.badge-card:hover {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    transform: translateY(-3px);
   }
+
   .showcase-section {
     padding: 5rem 1.5rem;
     border-bottom: 1px solid var(--border-color);
@@ -335,6 +392,7 @@ const recentPosts = allPosts.slice(0, 2);
   .section-header p {
     color: var(--dark-gray);
   }
+
   .product-grid {
     max-width: var(--max-width);
     margin: 0 auto;
@@ -347,43 +405,78 @@ const recentPosts = allPosts.slice(0, 2);
       grid-template-columns: repeat(3, 1fr);
     }
   }
+
+  /* 产品展示卡片对齐与文字截断 (方案四) */
   .product-card {
     background: #fff;
     border: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
+    height: 100%; /* 继承 Grid 等高 */
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .card-img {
+  .product-card:hover {
+    border-color: var(--primary-red);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+  }
+  .card-img-wrapper {
     width: 100%;
     height: 220px;
-    object-fit: contain;
     background: #fafafa;
     padding: 1rem;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .card-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
   }
   .card-body {
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    flex-grow: 1;
+    flex-grow: 1; /* 撑满剩余高度 */
   }
   .card-body h4 {
     font-size: 1.1rem;
     margin-bottom: 0.8rem;
     color: var(--black);
+    font-weight: 700;
+    line-height: 1.4;
+    /* 强制标题最多占2行，保证多余字数截断并固定占位高度 */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 3rem; 
   }
   .card-body p {
     font-size: 0.9rem;
     color: var(--dark-gray);
     margin-bottom: 1.5rem;
-    flex-grow: 1;
+    line-height: 1.5;
+    /* 强制产品描述最多占3行，超出截断并固定占位高度 */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 4rem;
   }
   .card-link {
     color: var(--primary-red);
     font-weight: bold;
     font-size: 0.9rem;
+    margin-top: auto; /* 核心：强制 View Details 钉在卡片底部对齐 */
+    display: inline-block;
   }
   
-  /* BYD 推广区域排版 */
   .byd-promo-wrapper {
     margin-top: 4rem;
   }
