@@ -5,10 +5,9 @@ import { buildCategoryTree, flattenNodes, type CategoryNode } from '../lib/categ
 
 const allProducts = await getCollection('products');
 
-// 1. 生成全局分类树
+// 1. 生成全局分类树 (用于快速搜索车型标签)
 const tree = buildCategoryTree(allProducts);
 
-// 2. 动态提取真实的 Tesla 车型分类，并添加类型断言
 const teslaNode = tree.children.find(node => node.slug === 'tesla');
 const teslaSubcats = teslaNode 
   ? flattenNodes(teslaNode as CategoryNode)
@@ -17,7 +16,6 @@ const teslaSubcats = teslaNode
       .slice(0, 5) 
   : [];
 
-// 3. 动态提取真实的 BYD 车型分类，并添加类型断言
 const bydNode = tree.children.find(node => node.slug === 'byd');
 const bydSubcats = bydNode 
   ? flattenNodes(bydNode as CategoryNode)
@@ -26,17 +24,25 @@ const bydSubcats = bydNode
       .slice(0, 5)
   : [];
 
-// 4. 安全过滤首页展示的产品数据
-const filterByBrand = (products, brandName) => {
-  return products.filter((prod) => {
-    const cats = prod.data.categories;
-    if (!cats || !Array.isArray(cats)) return false;
-    return cats.some((cat) => cat.toUpperCase().trim() === brandName.toUpperCase());
-  });
-};
+// 2. 特斯拉您指定展示的 3 款旗舰产品 (精准匹配 Slug)
+const teslaSlugs = [
+  'model-3-y-american-original-headlight-driven-light-lh-rh',
+  'model-3-auto-suspension-front-lower-control-arm',
+  '18-19-car-caliper-covers-for-tesla-model-3-2017-2023'
+];
+const teslaProducts = teslaSlugs
+  .map(slug => allProducts.find(p => p.data.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => !!p);
 
-const teslaProducts = filterByBrand(allProducts, 'TESLA').slice(0, 3);
-const bydProducts = filterByBrand(allProducts, 'BYD').slice(0, 3);
+// 3. 比亚迪您指定展示的 3 款旗舰产品 (精准匹配 Slug)
+const bydSlugs = [
+  'abs-carbon-fiber-trim-for-byd-dolphin',
+  'byd-dolphin-front-led-head-light-head-lamp',
+  'wheel-rims-for-byd-atto-3-original-parts'
+];
+const bydProducts = bydSlugs
+  .map(slug => allProducts.find(p => p.data.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => !!p);
 
 const allPosts = await getCollection('posts');
 const recentPosts = allPosts.slice(0, 2);
@@ -241,7 +247,7 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
-  /* 恢复最初的定位与大图设计 */
+  /* 电脑端大屏逻辑保持完美定位 */
   .hero-section {
     background-image: url('/images/hero-bg.png');
     background-size: cover;
@@ -256,7 +262,7 @@ const recentPosts = allPosts.slice(0, 2);
   
   .hero-content {
     position: absolute;
-    bottom: 5%; /* 按钮位于海报最底部空白马路处 */
+    bottom: 5%;
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
@@ -316,30 +322,52 @@ const recentPosts = allPosts.slice(0, 2);
   }
 
   /* 
-    最可靠的手机端大图按钮缩放：
-    保留原先的 absolute 地图定位，仅等比例缩小 Padding 和字体，并将按钮稍微向下贴近马路边缘
+    移动端微调：
+    将响应断点统一提升为 900px（与侧栏彻底同步），按钮规格微调为超精致矮扁型，并强制不换行
   */
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .hero-section {
-      min-height: 220px; /* 降低手机端保底高度，确保比例和谐不拉伸 */
+      aspect-ratio: auto; 
+      min-height: auto; 
+      
+      background-image: url('/images/hero-bg.png');
+      background-size: 100% auto; 
+      background-position: top center;
+      background-repeat: no-repeat;
+      
+      padding-top: 41.67%; 
+      
+      display: block; 
+      border-bottom: none;
     }
+    
     .hero-content {
-      bottom: 3%; /* 稍微下移，正好稳稳地压在最底部的马路空白处，不遮挡车头 */
+      position: static; 
+      transform: none;
+      width: 100%;
+      padding: 1.1rem 1rem; /* 稍微压缩高度，更精致 */
+      background-color: #1a1a1a; 
+      border-bottom: 5px solid var(--primary-red); 
+      box-sizing: border-box;
     }
+    
     .hero-ctas {
-      gap: 0.6rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem; /* 更加紧凑的间距 */
     }
+    
     .btn-primary, .btn-secondary {
-      padding: 0.55rem 0.9rem; /* 矮扁、精致的高级感比例 */
-      font-size: 0.72rem; /* 精确缩减字号 */
+      padding: 0.6rem 0.8rem; /* 精致矮扁比例 */
+      font-size: 0.75rem; /* 微调至更小比例，防止溢出 */
       font-weight: 700;
       letter-spacing: 0.2px;
-      border-radius: 3px;
-      flex: none;
-      width: 115px; /* 精巧的最大宽幅限制，在手机端形成漂亮的双按钮并排 */
+      border-radius: 4px;
+      flex: 1;
+      max-width: 125px; /* 收窄最大宽度，使视觉比例更协调 */
       text-align: center;
       box-sizing: border-box;
-      white-space: nowrap;
+      white-space: nowrap; /* 确保文字绝不意外折行 */
     }
   }
 
@@ -498,7 +526,7 @@ const recentPosts = allPosts.slice(0, 2);
     transform: translateY(-1px);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .quick-platforms {
       flex-direction: column;
       align-items: flex-start;
