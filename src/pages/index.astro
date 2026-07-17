@@ -113,6 +113,7 @@ const recentPosts = allPosts.slice(0, 2);
       <p>Replacement body elements, lighting, suspension kits, and structural components for Model 3, Model Y, Model S, and Model X.</p>
     </div>
 
+    <!-- 特斯拉车型快捷平台入口 -->
     <div class="quick-platforms">
       <span class="platforms-label">Quick Search:</span>
       <div class="platforms-list">
@@ -155,6 +156,7 @@ const recentPosts = allPosts.slice(0, 2);
       <p>Precision-made structural, steering, and electrical parts for Atto 3, Dolphin, Seal, Song Plus, and Seal U platforms.</p>
     </div>
 
+    <!-- 比亚迪车型快捷平台入口 -->
     <div class="quick-platforms">
       <span class="platforms-label">Quick Search:</span>
       <div class="platforms-list">
@@ -195,7 +197,7 @@ const recentPosts = allPosts.slice(0, 2);
       </div>
     )}
 
-    <!-- 优化后的 B2B 整合供应宣传条带 (代替原先突兀的大白框) -->
+    <!-- B2B 整合采购条带 -->
     <div class="b2b-sourcing-banner">
       <div class="b2b-banner-inner">
         <div class="b2b-banner-content">
@@ -239,14 +241,15 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
+  /* 全面升级后支持 100% 完整显示的 Hero 样式 */
   .hero-section {
     background-image: url('/images/hero-bg.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     width: 100%;
-    aspect-ratio: 1920 / 800; 
-    min-height: 420px;
+    aspect-ratio: 1920 / 800; /* 精确维持大图原始比例 */
+    min-height: 450px; /* 电脑端保底高度 */
     position: relative;
     border-bottom: 5px solid var(--primary-red);
   }
@@ -312,16 +315,20 @@ const recentPosts = allPosts.slice(0, 2);
     border: 0;
   }
 
+  /* 彻底解决手机端背景图不完整、被裁剪的 CSS 优化 */
   @media (max-width: 768px) {
     .hero-section {
-      min-height: 350px;
+      aspect-ratio: 1920 / 800; /* 强行保持原始宽高比，防止图片变形 */
+      min-height: auto; /* 取消手机端的最小高度限制，彻底消除裁剪冲突 */
+      background-size: contain; /* 保证背景大图在任何手机屏幕上 100% 完整显示 */
+      background-position: center top;
     }
     .hero-content {
-      bottom: 8%;
+      bottom: 8%; /* 压缩小屏下按钮的底边距，使其正好落在马路底白区 */
     }
     .btn-primary, .btn-secondary {
-      padding: 0.7rem 1.8rem;
-      font-size: 0.9rem;
+      padding: 0.5rem 1.2rem; /* 减小手机端按钮规格，完美融入小屏幕比例 */
+      font-size: 0.75rem;
     }
   }
 
@@ -587,11 +594,11 @@ const recentPosts = allPosts.slice(0, 2);
     display: inline-block;
   }
   
-  /* 优化后的 B2B 整合采购条带样式 (方案) */
+  /* 优化后的 B2B 整合采购条带样式 */
   .b2b-sourcing-banner {
     max-width: var(--max-width);
-    margin: 5rem auto 0; /* 留出充足的上间距 */
-    background: var(--black, #1a1a1a); /* 与整体 Header/Footer 统一的暗黑色底 */
+    margin: 5rem auto 0;
+    background: var(--black, #1a1a1a);
     color: #ffffff;
     border-radius: 4px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -649,7 +656,6 @@ const recentPosts = allPosts.slice(0, 2);
     transform: translateY(-1px);
   }
 
-  /* 移动端自适应 */
   @media (max-width: 900px) {
     .b2b-banner-inner {
       flex-direction: column;
