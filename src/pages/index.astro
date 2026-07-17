@@ -1,32 +1,32 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { buildCategoryTree, flattenNodes } from '../lib/categories';
+import { buildCategoryTree, flattenNodes, type CategoryNode } from '../lib/categories';
 
 const allProducts = await getCollection('products');
 
-// 1. 生成全局分类树，确保数据源与 Sidebar 完全一致
+// 1. 生成全局分类树
 const tree = buildCategoryTree(allProducts);
 
-// 2. 动态提取真实的 Tesla 车型分类标签 (按产品数量排序，取前 5 个热门车型)
+// 2. 动态提取真实的 Tesla 车型分类，并添加类型断言
 const teslaNode = tree.children.find(node => node.slug === 'tesla');
 const teslaSubcats = teslaNode 
-  ? flattenNodes(teslaNode)
-      .filter(n => n.slug !== 'tesla') // 排除 Tesla 自身
-      .sort((a, b) => b.productCount - a.productCount) // 优先展示产品多的分类
-      .slice(0, 5) // 取前 5 个
+  ? flattenNodes(teslaNode as CategoryNode)
+      .filter(n => n.slug !== 'tesla') 
+      .sort((a, b) => b.productCount - a.productCount) 
+      .slice(0, 5) 
   : [];
 
-// 3. 动态提取真实的 BYD 车型分类标签 (按产品数量排序，取前 5 个热门车型)
+// 3. 动态提取真实的 BYD 车型分类，并添加类型断言
 const bydNode = tree.children.find(node => node.slug === 'byd');
 const bydSubcats = bydNode 
-  ? flattenNodes(bydNode)
-      .filter(n => n.slug !== 'byd') // 排除 BYD 自身
+  ? flattenNodes(bydNode as CategoryNode)
+      .filter(n => n.slug !== 'byd') 
       .sort((a, b) => b.productCount - a.productCount)
       .slice(0, 5)
   : [];
 
-// 4. 安全过滤首页展示的产品数据 (保持方案一)
+// 4. 安全过滤首页展示的产品数据
 const filterByBrand = (products, brandName) => {
   return products.filter((prod) => {
     const cats = prod.data.categories;
@@ -316,10 +316,10 @@ const recentPosts = allPosts.slice(0, 2);
   }
 
   /* 
-    手机端按钮规格微调 (方案一修改部分)：
-    大幅优化在手机端下的内边距、字号和最大宽度，使其精美不臃肿
+    移动端微调：
+    将响应断点统一提升为 900px（与侧栏彻底同步），按钮规格微调为超精致矮扁型，并强制不换行
   */
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .hero-section {
       aspect-ratio: auto; 
       min-height: auto; 
@@ -339,7 +339,7 @@ const recentPosts = allPosts.slice(0, 2);
       position: static; 
       transform: none;
       width: 100%;
-      padding: 1.2rem 1rem; /* 稍微压缩上下内边距 */
+      padding: 1.1rem 1rem; /* 稍微压缩高度，更精致 */
       background-color: #1a1a1a; 
       border-bottom: 5px solid var(--primary-red); 
       box-sizing: border-box;
@@ -348,19 +348,20 @@ const recentPosts = allPosts.slice(0, 2);
     .hero-ctas {
       display: flex;
       justify-content: center;
-      gap: 0.8rem; /* 更紧凑的按钮间距 */
+      gap: 0.6rem; /* 更加紧凑的间距 */
     }
     
     .btn-primary, .btn-secondary {
-      padding: 0.65rem 1rem; /* 更精致、干练的按钮比例 */
-      font-size: 0.8rem; /* 微调缩小字号 */
+      padding: 0.6rem 0.8rem; /* 精致矮扁比例 */
+      font-size: 0.75rem; /* 微调至更小比例，防止溢出 */
       font-weight: 700;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       border-radius: 4px;
       flex: 1;
-      max-width: 135px; /* 收窄最大宽度，使视觉比例更协调 */
+      max-width: 125px; /* 收窄最大宽度，使视觉比例更协调 */
       text-align: center;
       box-sizing: border-box;
+      white-space: nowrap; /* 确保文字绝不意外折行 */
     }
   }
 
@@ -519,7 +520,7 @@ const recentPosts = allPosts.slice(0, 2);
     transform: translateY(-1px);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .quick-platforms {
       flex-direction: column;
       align-items: flex-start;
