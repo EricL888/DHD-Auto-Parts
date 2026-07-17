@@ -16,53 +16,59 @@ function isActive(node: CategoryNode) {
 }
 ---
 <aside class="sidebar">
-  <!-- 
-    使用 HTML5 原生 details 元素
-    PC端默认呈展开状态 (open)
-  -->
-  <details class="sidebar-details" open>
-    <summary class="sidebar-summary">
-      <span>Browse categories</span>
-      <svg class="toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
-    </summary>
-
-    <div class="sidebar-list-content">
-      {tree.children.map((brand) => (
-        <div class="cat-group">
-          <a
-            href={`/products/category/${brand.pathSlugs.join("/")}`}
-            class={`cat-brand ${isActive(brand) ? "active" : ""}`}
-          >
-            <span>{brand.name}</span>
-            <span class="count">{brand.productCount}</span>
-          </a>
-
-          {brand.children.length > 0 && (
-            <div class="cat-children">
-              {brand.children.map((child) => (
-                <a
-                  href={`/products/category/${child.pathSlugs.join("/")}`}
-                  class={`cat-item ${isActive(child) ? "active" : ""}`}
-                >
-                  <span>{child.name}</span>
-                  <span class="count">{child.productCount}</span>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
+  <!-- 方案四：经典的三条横杠汉堡包切换按钮 (仅在移动端显示) -->
+  <button class="hamburger-toggle" id="hamburger-toggle-btn" aria-expanded="false" aria-label="Toggle categories menu">
+    <div class="hamburger-icon">
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
-  </details>
+    <span class="toggle-text">Filter Categories</span>
+  </button>
+
+  <!-- 侧边栏主体内容：完全回退至您最初的纯Div/A标签结构，不含任何 details 干扰 -->
+  <div class="sidebar-wrapper" id="sidebar-wrapper-content">
+    <div class="sidebar-title">Browse categories</div>
+
+    {tree.children.map((brand) => (
+      <div class="cat-group">
+        <a
+          href={`/products/category/${brand.pathSlugs.join("/")}`}
+          class={`cat-brand ${isActive(brand) ? "active" : ""}`}
+        >
+          <span>{brand.name}</span>
+          <span class="count">{brand.productCount}</span>
+        </a>
+
+        {brand.children.length > 0 && (
+          <div class="cat-children">
+            {brand.children.map((child) => (
+              <a
+                href={`/products/category/${child.pathSlugs.join("/")}`}
+                class={`cat-item ${isActive(child) ? "active" : ""}`}
+              >
+                <span>{child.name}</span>
+                <span class="count">{child.productCount}</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
 </aside>
 
 <script>
-  // 客户端轻量自适应：当检测为小屏设备（移动端）时，自动移除 open 属性实现默认折叠，PC端不受影响
-  const detailsEl = document.querySelector('.sidebar-details');
-  if (detailsEl && window.innerWidth <= 900) {
-    detailsEl.removeAttribute('open');
+  // 客户端高效脚本，安全控制三条杠变形(变X)以及面板显示
+  const toggleBtn = document.getElementById('hamburger-toggle-btn');
+  const wrapperContent = document.getElementById('sidebar-wrapper-content');
+
+  if (toggleBtn && wrapperContent) {
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = wrapperContent.classList.toggle('open');
+      toggleBtn.classList.toggle('open');
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
   }
 </script>
 
@@ -71,25 +77,12 @@ function isActive(node: CategoryNode) {
     font-family: var(--font-body, sans-serif);
   }
 
-  /* 强力安全兜底：当 details 关闭时，强制隐藏其内部除 summary 之外的所有子元素，100% 避免样式冲突 */
-  details:not([open]) > *:not(summary) {
-    display: none !important;
-  }
-
-  /* 移除 summary 默认的黑色三角标记 */
-  details summary::-webkit-details-marker {
+  /* 汉堡切换按钮：PC端隐藏 */
+  .hamburger-toggle {
     display: none;
   }
-  details summary {
-    list-style: none;
-    outline: none;
-  }
 
-  /* 
-    PC端样式：
-    呈现为您最初的扁平标题风格，不可折叠
-  */
-  .sidebar-summary {
+  .sidebar-title {
     font-family: var(--font-display, sans-serif);
     font-size: 13px;
     letter-spacing: 0.1em;
@@ -98,17 +91,7 @@ function isActive(node: CategoryNode) {
     border-bottom: 2px solid var(--ink, #15110f);
     padding-bottom: 8px;
     margin-bottom: 8px;
-    cursor: default;
-    pointer-events: none; /* 电脑大屏禁用点按折叠 */
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
-  
-  .sidebar-summary .toggle-arrow {
-    display: none; /* 电脑端隐藏折叠箭头 */
-  }
-
   .cat-group {
     margin-top: 18px;
   }
@@ -157,8 +140,7 @@ function isActive(node: CategoryNode) {
   }
 
   /* 
-    移动端自适应逻辑 (max-width: 900px)：
-    变身为带原生手势折叠的快捷控制条
+    移动端响应式样式 (max-width: 900px)
   */
   @media (max-width: 900px) {
     .sidebar {
@@ -168,34 +150,76 @@ function isActive(node: CategoryNode) {
       overflow: hidden;
     }
 
-    .sidebar-summary {
+    /* 手机端激活汉堡切换条 */
+    .hamburger-toggle {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 0.9rem 1.2rem;
+      gap: 0.8rem;
+      width: 100%;
+      padding: 0.95rem 1.2rem;
       background: #fafafa;
-      border-bottom: 1px solid var(--border-color, #e5e5e5);
-      margin-bottom: 0;
+      border: none;
+      font-family: inherit;
       font-weight: 700;
-      cursor: pointer;
-      pointer-events: auto; /* 手机端开启原生的点击折叠 */
-    }
-
-    .sidebar-summary .toggle-arrow {
-      display: block; /* 移动端显示箭头 */
-      width: 16px;
-      height: 16px;
+      font-size: 13px;
+      text-transform: uppercase;
       color: var(--black, #1a1a1a);
-      transition: transform 0.2s ease;
+      cursor: pointer;
+      box-sizing: border-box;
+      outline: none;
     }
 
-    /* 纯 CSS 匹配原生 open 展开状态，微动旋转箭头 */
-    details[open] .toggle-arrow {
-      transform: rotate(180deg);
+    /* 经典的三条横杠容器 */
+    .hamburger-icon {
+      width: 18px;
+      height: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
     }
 
-    .sidebar-list-content {
+    /* 单条横杠线段 */
+    .hamburger-icon span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: var(--black, #1a1a1a);
+      transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+      transform-origin: center;
+    }
+
+    /* 汉堡动效：点击展开后，三条横杠丝滑旋转聚变为 X 号 */
+    .hamburger-toggle.open .hamburger-icon span:nth-child(1) {
+      transform: translateY(5px) rotate(45deg);
+    }
+    .hamburger-toggle.open .hamburger-icon span:nth-child(2) {
+      opacity: 0;
+      transform: scale(0);
+    }
+    .hamburger-toggle.open .hamburger-icon span:nth-child(3) {
+      transform: translateY(-5px) rotate(-45deg);
+    }
+
+    .toggle-text {
+      letter-spacing: 0.5px;
+    }
+
+    /* 折叠内容包裹层：移动端下默认隐藏 */
+    .sidebar-wrapper {
+      display: none;
       padding: 1.2rem;
+      border-top: 1px solid var(--border-color, #e5e5e5);
+    }
+
+    /* 展开状态展示内容 */
+    .sidebar-wrapper.open {
+      display: block;
+    }
+
+    /* 隐藏原先多余的静态大标题 */
+    .sidebar-title {
+      display: none;
     }
     
     .cat-group:first-of-type {
