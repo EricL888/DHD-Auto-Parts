@@ -22,7 +22,6 @@ const navLinks = [
   <meta name="description" content={description} />
   <title>{title}</title>
   
-  <!-- 显式声明图标路径，强制浏览器一次性正确加载，避免新旧图标闪烁切换 -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
 </head>
@@ -30,7 +29,16 @@ const navLinks = [
   <header class="site-header">
     <div class="header-inner">
       <a href="/" class="logo">DHD <span>EV PARTS</span></a>
-      <nav class="main-nav">
+      
+      <!-- 手机端专用的导航汉堡按钮 -->
+      <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="nav-bar"></span>
+        <span class="nav-bar"></span>
+        <span class="nav-bar"></span>
+      </button>
+
+      <!-- 导航主菜单 (PC端水平展示，手机端折叠下拉) -->
+      <nav class="main-nav" id="main-nav-menu">
         <ul>
           {navLinks.map((link) => (
             <li><a href={link.href}>{link.label}</a></li>
@@ -71,7 +79,6 @@ const navLinks = [
     </div>
   </footer>
 
-  <!-- 全局右下角悬浮 WhatsApp 按钮 -->
   <a 
     href="https://wa.me/8617156076767" 
     class="whatsapp-float-btn" 
@@ -80,13 +87,26 @@ const navLinks = [
     aria-label="Chat with DHD EV Parts on WhatsApp"
     title="Chat with us via WhatsApp"
   >
-    <!-- 纯 SVG 渲染官方高精度 WhatsApp 图标 -->
     <svg viewBox="0 0 448 512" class="whatsapp-svg-icon" xmlns="http://www.w3.org/2000/svg">
       <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
     </svg>
   </a>
 </body>
 </html>
+
+<script>
+  // 原生高效 JavaScript 控制导航折叠
+  const navToggle = document.getElementById('nav-toggle-btn');
+  const navMenu = document.getElementById('main-nav-menu');
+
+  if (navToggle && navMenu) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('open');
+      navToggle.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+</script>
 
 <style>
   .site-header {
@@ -103,18 +123,28 @@ const navLinks = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: wrap; /* 允许在移动端垂直折行 */
     gap: 1rem;
+    position: relative;
   }
   .logo {
     font-weight: 800;
     font-size: 1.3rem;
     color: #fff;
     letter-spacing: 0.5px;
+    z-index: 52;
   }
   .logo span {
     color: var(--primary-red);
   }
+
+  /* 
+    移动端三条杠按钮默认隐藏（PC端） 
+  */
+  .nav-toggle {
+    display: none;
+  }
+
   .main-nav ul {
     list-style: none;
     display: flex;
@@ -125,9 +155,93 @@ const navLinks = [
     color: #fff;
     font-size: 0.95rem;
     font-weight: 600;
+    transition: color 0.2s ease;
   }
   .main-nav a:hover {
     color: var(--primary-red);
+  }
+
+  /* 
+    移动端响应式设计（折叠顶栏） 
+  */
+  @media (max-width: 768px) {
+    .header-inner {
+      padding: 0.9rem 1.5rem;
+    }
+
+    /* 激活三条横杠按钮 */
+    .nav-toggle {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 22px;
+      height: 15px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      z-index: 52;
+      outline: none;
+    }
+    
+    .nav-bar {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: #ffffff;
+      transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+      transform-origin: center;
+    }
+
+    /* 三条横杠变 X 号动画 */
+    .nav-toggle.open .nav-bar:nth-child(1) {
+      transform: translateY(6.5px) rotate(45deg);
+    }
+    .nav-toggle.open .nav-bar:nth-child(2) {
+      opacity: 0;
+      transform: scale(0);
+    }
+    .nav-toggle.open .nav-bar:nth-child(3) {
+      transform: translateY(-6.5px) rotate(-45deg);
+    }
+
+    /* 
+      移动端导航下拉区域 
+      采用非绝对定位，优雅撑开高度
+    */
+    .main-nav {
+      display: none; /* 默认隐藏 */
+      width: 100%;
+      order: 3; /* 排布在 Logo 和按钮的正下方 */
+      box-sizing: border-box;
+    }
+
+    .main-nav.open {
+      display: block; /* 展开状态 */
+    }
+
+    .main-nav ul {
+      flex-direction: column;
+      gap: 0;
+      padding: 0.8rem 0 0.2rem 0;
+      width: 100%;
+    }
+
+    .main-nav ul li {
+      width: 100%;
+    }
+
+    .main-nav ul li a {
+      display: block;
+      padding: 0.8rem 0;
+      width: 100%;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08); /* 加深低对比度的分割线 */
+    }
+
+    .main-nav ul li:last-child a {
+      border-bottom: none;
+    }
   }
 
   .site-footer {
@@ -184,14 +298,13 @@ const navLinks = [
     color: rgba(255,255,255,0.6);
   }
 
-  /* WhatsApp 悬浮按钮样式 */
   .whatsapp-float-btn {
     position: fixed;
     bottom: 25px;
     right: 25px;
     width: 60px;
     height: 60px;
-    background-color: #25d366; /* WhatsApp 官方绿色 */
+    background-color: #25d366; 
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -203,20 +316,17 @@ const navLinks = [
     text-decoration: none;
   }
   
-  /* 鼠标悬停动画效果 */
   .whatsapp-float-btn:hover {
     transform: scale(1.1);
     box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
   }
 
-  /* SVG 图标大小及白字控制 */
   .whatsapp-svg-icon {
     width: 32px;
     height: 32px;
-    fill: #ffffff; /* 确保图标内容为纯白 */
+    fill: #ffffff; 
   }
 
-  /* 移动端稍微缩小尺寸避免阻挡页面关键内容 */
   @media (max-width: 768px) {
     .whatsapp-float-btn {
       bottom: 20px;
