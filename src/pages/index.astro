@@ -241,15 +241,15 @@ const recentPosts = allPosts.slice(0, 2);
 </BaseLayout>
 
 <style>
-  /* 全面升级后支持 100% 完整显示的 Hero 样式 */
+  /* 电脑端保留优雅的覆盖层布局 */
   .hero-section {
     background-image: url('/images/hero-bg.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     width: 100%;
-    aspect-ratio: 1920 / 800; /* 精确维持大图原始比例 */
-    min-height: 450px; /* 电脑端保底高度 */
+    aspect-ratio: 1920 / 800; 
+    min-height: 450px;
     position: relative;
     border-bottom: 5px solid var(--primary-red);
   }
@@ -315,20 +315,42 @@ const recentPosts = allPosts.slice(0, 2);
     border: 0;
   }
 
-  /* 彻底解决手机端背景图不完整、被裁剪的 CSS 优化 */
+  /* 
+    移动端深度优化：
+    将按钮剥离成下方独立的实体黑色条带，完美避免遮挡背景图中的车辆与配件结构 
+  */
   @media (max-width: 768px) {
     .hero-section {
-      aspect-ratio: 1920 / 800; /* 强行保持原始宽高比，防止图片变形 */
-      min-height: auto; /* 取消手机端的最小高度限制，彻底消除裁剪冲突 */
-      background-size: contain; /* 保证背景大图在任何手机屏幕上 100% 完整显示 */
+      aspect-ratio: 1920 / 800; /* 严格缩放，保证大图比例极度精准 */
+      min-height: auto; 
+      background-size: contain; 
       background-position: center top;
+      display: flex;
+      flex-direction: column;
+      border-bottom: none; /* 移除容器底部红线，由按钮模块底部接管 */
     }
     .hero-content {
-      bottom: 8%; /* 压缩小屏下按钮的底边距，使其正好落在马路底白区 */
+      position: relative; /* 从绝对定位脱离出来 */
+      bottom: auto;
+      left: auto;
+      transform: none;
+      width: 100%;
+      padding: 1.5rem;
+      background-color: #1a1a1a; /* 配合系统配色的炭黑色底衬 */
+      border-bottom: 5px solid var(--primary-red); /* 品牌红色底线移动至此 */
+      box-sizing: border-box;
+    }
+    .hero-ctas {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
     }
     .btn-primary, .btn-secondary {
-      padding: 0.5rem 1.2rem; /* 减小手机端按钮规格，完美融入小屏幕比例 */
-      font-size: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      flex: 1; /* 两大核心按钮平分宽度，呈现专业App质感 */
+      max-width: 160px;
+      text-align: center;
     }
   }
 
@@ -594,7 +616,7 @@ const recentPosts = allPosts.slice(0, 2);
     display: inline-block;
   }
   
-  /* 优化后的 B2B 整合采购条带样式 */
+  /* B2B 整合采购条带样式 */
   .b2b-sourcing-banner {
     max-width: var(--max-width);
     margin: 5rem auto 0;
