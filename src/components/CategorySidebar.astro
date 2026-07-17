@@ -16,39 +16,69 @@ function isActive(node: CategoryNode) {
 }
 ---
 <aside class="sidebar">
-  <div class="sidebar-title">Browse categories</div>
+  <!-- 移动端分类折叠控制条 (PC端默认隐藏) -->
+  <button class="sidebar-toggle" id="sidebar-toggle-btn" aria-expanded="false">
+    <span>Browse Categories</span>
+    <svg class="toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
 
-  {tree.children.map((brand) => (
-    <div class="cat-group">
-      <a
-        href={`/products/category/${brand.pathSlugs.join("/")}`}
-        class={`cat-brand ${isActive(brand) ? "active" : ""}`}
-      >
-        <span>{brand.name}</span>
-        <span class="count">{brand.productCount}</span>
-      </a>
+  <div class="sidebar-content" id="sidebar-content-area">
+    <div class="sidebar-title">Browse categories</div>
 
-      {brand.children.length > 0 && (
-        <div class="cat-children">
-          {brand.children.map((child) => (
-            <a
-              href={`/products/category/${child.pathSlugs.join("/")}`}
-              class={`cat-item ${isActive(child) ? "active" : ""}`}
-            >
-              <span>{child.name}</span>
-              <span class="count">{child.productCount}</span>
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  ))}
+    {tree.children.map((brand) => (
+      <div class="cat-group">
+        <a
+          href={`/products/category/${brand.pathSlugs.join("/")}`}
+          class={`cat-brand ${isActive(brand) ? "active" : ""}`}
+        >
+          <span>{brand.name}</span>
+          <span class="count">{brand.productCount}</span>
+        </a>
+
+        {brand.children.length > 0 && (
+          <div class="cat-children">
+            {brand.children.map((child) => (
+              <a
+                href={`/products/category/${child.pathSlugs.join("/")}`}
+                class={`cat-item ${isActive(child) ? "active" : ""}`}
+              >
+                <span>{child.name}</span>
+                <span class="count">{child.productCount}</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
 </aside>
+
+<script>
+  // 使用 Astro 托管的 defer 脚本，确保在客户端 DOM 树解析完成后执行，保障折叠功能绝对可用
+  const toggleBtn = document.getElementById('sidebar-toggle-btn');
+  const contentArea = document.getElementById('sidebar-content-area');
+
+  if (toggleBtn && contentArea) {
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = contentArea.classList.toggle('open');
+      toggleBtn.classList.toggle('open');
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+</script>
 
 <style>
   .sidebar {
     font-family: var(--font-body, sans-serif);
   }
+
+  /* 移动端折叠控制条 (PC端默认隐藏) */
+  .sidebar-toggle {
+    display: none;
+  }
+
   .sidebar-title {
     font-family: var(--font-display, sans-serif);
     font-size: 13px;
@@ -104,5 +134,61 @@ function isActive(node: CategoryNode) {
     font-family: var(--font-mono, monospace);
     font-size: 11px;
     color: var(--steel-light, #7a7e84);
+  }
+
+  /* 移动端分类折叠响应式逻辑 (与大页面 900px 断点同步) */
+  @media (max-width: 900px) {
+    .sidebar {
+      background-color: #fff;
+      border: 1px solid var(--border-color, #e5e5e5);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .sidebar-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      background: #fafafa;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: var(--black, #1a1a1a);
+      cursor: pointer;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .toggle-arrow {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .sidebar-toggle.open .toggle-arrow {
+      transform: rotate(180deg);
+    }
+
+    .sidebar-content {
+      display: none;
+      padding: 1.2rem;
+      border-top: 1px solid var(--border-color, #e5e5e5);
+    }
+
+    .sidebar-content.open {
+      display: block;
+    }
+
+    .sidebar-title {
+      display: none;
+    }
+    
+    .cat-group:first-of-type {
+      margin-top: 0;
+    }
   }
 </style>
