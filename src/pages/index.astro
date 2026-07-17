@@ -106,14 +106,13 @@ const recentPosts = allPosts.slice(0, 2);
     </div>
   </section>
 
-  <!-- 特斯拉配件展示区 (已过滤：仅展示 Tesla 产品) -->
+  <!-- 特斯拉配件展示区 -->
   <section class="showcase-section white-bg">
     <div class="section-header">
       <h2>TESLA AFTERMARKET PARTS</h2>
       <p>Replacement body elements, lighting, suspension kits, and structural components for Model 3, Model Y, Model S, and Model X.</p>
     </div>
 
-    <!-- 方案三 + 微调 1：特斯拉车型快捷平台入口 (移动端平滑横向滚动) -->
     <div class="quick-platforms">
       <span class="platforms-label">Quick Search:</span>
       <div class="platforms-list">
@@ -149,14 +148,13 @@ const recentPosts = allPosts.slice(0, 2);
     </div>
   </section>
 
-  <!-- 比亚迪配件展示区 (已过滤：仅展示 BYD 产品) -->
+  <!-- 比亚迪配件展示区 -->
   <section class="showcase-section gray-bg">
     <div class="section-header">
       <h2>BYD REPLACEMENT PARTS</h2>
       <p>Precision-made structural, steering, and electrical parts for Atto 3, Dolphin, Seal, Song Plus, and Seal U platforms.</p>
     </div>
 
-    <!-- 方案三 + 微调 1：比亚迪车型快捷平台入口 (移动端平滑横向滚动) -->
     <div class="quick-platforms">
       <span class="platforms-label">Quick Search:</span>
       <div class="platforms-list">
@@ -197,11 +195,17 @@ const recentPosts = allPosts.slice(0, 2);
       </div>
     )}
 
-    <div class="byd-promo-wrapper">
-      <div class="byd-promo-box">
-        <h3>Integrated B2B Sourcing</h3>
-        <p>Direct sourcing from certified domestic tier-1 and tier-2 OE manufacturers, ensuring component compliance and steady supply availability.</p>
-        <a href="/products" class="btn-dark">Explore All Categories</a>
+    <!-- 优化后的 B2B 整合供应宣传条带 (代替原先突兀的大白框) -->
+    <div class="b2b-sourcing-banner">
+      <div class="b2b-banner-inner">
+        <div class="b2b-banner-content">
+          <span class="b2b-tag">B2B SOLUTION</span>
+          <h3>Integrated B2B Sourcing Hub</h3>
+          <p>We establish direct partnerships with certified domestic tier-1 and tier-2 OE manufacturers, ensuring structural component compliance and steady bulk supply cycles for global wholesale clients.</p>
+        </div>
+        <div class="b2b-banner-action">
+          <a href="/products" class="btn-banner-action">Explore All Categories &gt;</a>
+        </div>
       </div>
     </div>
   </section>
@@ -432,7 +436,7 @@ const recentPosts = allPosts.slice(0, 2);
     color: var(--dark-gray);
   }
 
-  /* 快捷平台标签带基本布局 (PC端默认) */
+  /* 快捷平台标签带基本布局 */
   .quick-platforms {
     display: flex;
     justify-content: center;
@@ -476,7 +480,6 @@ const recentPosts = allPosts.slice(0, 2);
     transform: translateY(-1px);
   }
 
-  /* 移动端横向平滑滚动样式微调 (微调建议 1) */
   @media (max-width: 768px) {
     .quick-platforms {
       flex-direction: column;
@@ -491,15 +494,14 @@ const recentPosts = allPosts.slice(0, 2);
       flex-wrap: nowrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 8px; /* 留出微弱间距避免滚动裁剪 */
+      padding-bottom: 8px;
     }
-    /* 在移动设备上完全隐藏滚动条，保持页面整洁 */
     .platforms-list::-webkit-scrollbar {
       display: none;
     }
     .platforms-list {
-      -ms-overflow-style: none; /* IE & Edge */
-      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   }
 
@@ -585,37 +587,88 @@ const recentPosts = allPosts.slice(0, 2);
     display: inline-block;
   }
   
-  .byd-promo-wrapper {
-    margin-top: 4rem;
+  /* 优化后的 B2B 整合采购条带样式 (方案) */
+  .b2b-sourcing-banner {
+    max-width: var(--max-width);
+    margin: 5rem auto 0; /* 留出充足的上间距 */
+    background: var(--black, #1a1a1a); /* 与整体 Header/Footer 统一的暗黑色底 */
+    color: #ffffff;
+    border-radius: 4px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
   }
-  .byd-promo-box {
-    max-width: 600px;
-    margin: 0 auto;
-    background: #fff;
-    padding: 2.5rem;
-    border: 1px solid var(--border-color);
-    text-align: center;
+  .b2b-banner-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2.5rem 3rem;
+    gap: 3rem;
   }
-  .byd-promo-box h3 {
-    margin-bottom: 1rem;
-    font-size: 1.3rem;
+  .b2b-banner-content {
+    text-align: left;
+    max-width: 70%;
   }
-  .byd-promo-box p {
-    margin-bottom: 1.5rem;
-    color: var(--dark-gray);
-  }
-  .btn-dark {
+  .b2b-tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--primary-red);
+    letter-spacing: 1px;
+    text-transform: uppercase;
     display: inline-block;
-    background-color: var(--black);
-    color: #fff;
-    padding: 0.8rem 1.5rem;
-    font-weight: bold;
+    margin-bottom: 0.6rem;
   }
-  .no-products-feedback {
-    text-align: center;
-    color: var(--dark-gray);
-    font-style: italic;
-    padding: 2rem 0;
+  .b2b-banner-content h3 {
+    font-size: 1.4rem;
+    margin: 0 0 0.6rem 0;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+  .b2b-banner-content p {
+    font-size: 0.9rem;
+    color: #cccccc;
+    margin: 0;
+    line-height: 1.6;
+  }
+  .b2b-banner-action {
+    flex-shrink: 0;
+  }
+  .btn-banner-action {
+    display: inline-block;
+    background-color: var(--primary-red);
+    color: #ffffff;
+    padding: 0.85rem 2rem;
+    font-weight: bold;
+    font-size: 0.95rem;
+    border-radius: 4px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-banner-action:hover {
+    background-color: var(--dark-red, #8a1a1a);
+    transform: translateY(-1px);
+  }
+
+  /* 移动端自适应 */
+  @media (max-width: 900px) {
+    .b2b-banner-inner {
+      flex-direction: column;
+      padding: 2rem;
+      gap: 1.8rem;
+      text-align: center;
+    }
+    .b2b-banner-content {
+      max-width: 100%;
+      text-align: center;
+    }
+    .b2b-banner-action {
+      width: 100%;
+    }
+    .btn-banner-action {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+    }
   }
 
   .blog-grid {
