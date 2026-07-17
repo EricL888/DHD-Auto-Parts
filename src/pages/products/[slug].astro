@@ -12,6 +12,42 @@ export async function getStaticPaths() {
 
 const { product } = Astro.props;
 
+// 1. 标题杂质净化：清洗掉标题末尾可能存在的西里尔字母/杂质字符
+const cleanTitle = product.data.title
+  ? product.data.title.replace(/[\u0400-\u04FF]+/g, '').trim()
+  : '';
+
+// 2. 智能提取 OE Number / OEM (B2B 采购核对核心)
+let extractedOE = product.data.sku || "";
+if (!extractedOE && product.data.description) {
+  const oeMatch = product.data.description.match(/(?:OE\s*Number|OEM|OE|Part\s*Number):\s*([A-Za-z0-9\-]+)/i);
+  if (oeMatch && oeMatch[1]) {
+    extractedOE = oeMatch[1].trim();
+  }
+}
+
+// 3. 正文清洗：自动过滤掉结尾不太规范的口语化文案 (如 "pls email us" 等)
+const cleanDescriptionParagraphs = product.data.description
+  ? product.data.description.split('\n')
+      .map(p => p.trim())
+      .filter(p => {
+        const lower = p.toLowerCase();
+        return !(
+          lower === "" ||
+          lower.includes('pls email us') ||
+          lower.includes('pls contact us') ||
+          lower.includes('if you need more auto parts outside') ||
+          lower.includes('our catalog for')
+        );
+      })
+  : [];
+
+// 4. 拼接高转化率的专属 WhatsApp 询价链接
+const encodedMsg = encodeURIComponent(
+  `Hello DHD EV Parts,\nI am sourcing this component from your catalog:\n- Product: ${cleanTitle}\n${extractedOE ? `- OE Number: ${extractedOE}\n` : ''}Please send over the B2B price and MOQ.`
+);
+const whatsappUrl = `https://wa.me/8617156076767?text=${encodedMsg}`;
+
 const mainImage = product.data.local_images && product.data.local_images.length > 0
   ? `/images/${product.data.local_images[0]}`
   : product.data.images && product.data.images.length > 0
@@ -24,19 +60,25 @@ const galleryImages = product.data.local_images && product.data.local_images.len
 
 const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 0;
 ---
-<BaseLayout title={`${product.data.title} - DHD EV Parts`} description={product.data.short_description || product.data.title}>
+<BaseLayout title={`${cleanTitle} - DHD EV Parts`} description={product.data.short_description || cleanTitle}>
   <article class="product-wrapper">
     <div class="breadcrumb">
-      <a href="/">Home</a> &gt; <a href="/products">Products</a> &gt; <span>{product.data.title}</span>
+      <a href="/">Home</a> &gt; <a href="/products">Products</a> &gt; <span class="active-crumb">{cleanTitle}</span>
     </div>
 
     <div class="product-main">
       <div class="product-gallery">
-        {mainImage && <img src={mainImage} alt={product.data.title} class="main-img" />}
+        <div class="main-img-container">
+          {mainImage ? (
+            <img src={mainImage} alt={cleanTitle} class="main-img" />
+          ) : (
+            <div class="placeholder-box">No Product Image</div>
+          )}
+        </div>
         {galleryImages.length > 0 && (
           <div class="thumb-row">
             {galleryImages.map((img) => (
-              <img src={`/images/${img}`} alt={product.data.title} class="thumb-img" />
+              <img src={`/images/${img}`} alt={cleanTitle} class="thumb-img" />
             ))}
           </div>
         )}
@@ -48,15 +90,21 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
             {product.data.categories.map((cat) => <span class="cat-badge">{cat}</span>)}
           </div>
         )}
-        <h1 class="product-title">{product.data.title}</h1>
+        <h1 class="product-title">{cleanTitle}</h1>
 
-        {product.data.sku && <p class="product-sku">SKU: {product.data.sku}</p>}
+        <!-- 方案一：高亮高可见度的 OE 号码展示，支持买家快速复制 -->
+        {extractedOE && (
+          <div class="oe-highlight-badge">
+            <span class="oe-label">OE NUMBER:</span>
+            <strong class="oe-value">{extractedOE}</strong>
+          </div>
+        )}
 
         <div class="price-row">
           {product.data.price ? (
             <span class="product-price">{product.data.price}</span>
           ) : (
-            <span class="product-price-inquire">Contact for Price</span>
+            <span class="product-price-inquire">Inquire wholesale price</span>
           )}
           {product.data.price_availability && (
             <span class="stock-badge">{product.data.price_availability}</span>
@@ -67,7 +115,16 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
           <p class="product-short-desc">{product.data.short_description}</p>
         )}
 
-        <a href="/contact" class="btn-inquire">Request Quote &gt;</a>
+        <!-- 方案三：双通道询盘按钮 (Email + WhatsApp) 极大缩短买家决策路径 -->
+        <div class="action-buttons-group">
+          <a href="/contact" class="btn-inquire">Request B2B Quote &gt;</a>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn-whatsapp-inquire">
+            <svg viewBox="0 0 448 512" class="wa-btn-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+              <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
+            </svg>
+            WhatsApp Live Chat
+          </a>
+        </div>
       </div>
     </div>
 
@@ -76,7 +133,7 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
         <h2>Specifications</h2>
         <table class="specs-table">
           <tbody>
-            {Object.entries(product.data.specs).map(([key, value]) => (
+            {Object.entries(product.data.specs as Record<string, string>).map(([key, value]) => (
               <tr>
                 <td class="spec-key">{key}</td>
                 <td class="spec-value">{value}</td>
@@ -87,17 +144,37 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
       </section>
     )}
 
-    {product.data.description && (
+    {cleanDescriptionParagraphs.length > 0 && (
       <section class="description-section">
         <h2>Product Details</h2>
         <div class="rich-text">
-          {product.data.description.split('\n').map((paragraph) => {
-            if (paragraph.trim() === '') return null;
-            return <p>{paragraph}</p>;
-          })}
+          {cleanDescriptionParagraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
         </div>
       </section>
     )}
+
+    <!-- 方案四：B2B 标准全球采购保障卡，树立大厂形象，给采购商信心 -->
+    <section class="b2b-guarantee-card">
+      <div class="guarantee-header">
+        <h4>DHD EV PARTS Wholesales Service Guarantee</h4>
+      </div>
+      <div class="guarantee-grid">
+        <div class="guarantee-col">
+          <h5>Platform Integration</h5>
+          <p>Direct sourcing from certified tier-1 and tier-2 Chinese OE manufacturers, matching strict technical specifications.</p>
+        </div>
+        <div class="guarantee-col">
+          <h5>Rigorous Inspection</h5>
+          <p>All items undergo strict bulk dimension, material, and performance checks before packing, ensuring zero defect rates.</p>
+        </div>
+        <div class="guarantee-col">
+          <h5>Flexible Logistics</h5>
+          <p>Consolidated maritime cargo from Ningbo and Shanghai Ports, with supportive packaging customized for wholesale distribution.</p>
+        </div>
+      </div>
+    </section>
   </article>
 </BaseLayout>
 
@@ -111,6 +188,10 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     font-size: 0.85rem;
     color: var(--dark-gray);
     margin-bottom: 2rem;
+  }
+  .active-crumb {
+    font-weight: 600;
+    color: var(--black);
   }
   .product-main {
     display: grid;
@@ -127,11 +208,23 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     border: 1px solid var(--border-color);
     padding: 1.5rem;
     background: #fafafa;
+    border-radius: 4px;
+  }
+  .main-img-container {
+    width: 100%;
+    height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .main-img {
-    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
-    max-height: 420px;
+  }
+  .placeholder-box {
+    color: var(--dark-gray);
+    font-style: italic;
   }
   .thumb-row {
     display: flex;
@@ -146,6 +239,7 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     border: 1px solid var(--border-color);
     background: #fff;
     padding: 0.3rem;
+    border-radius: 3px;
   }
   .cat-list {
     margin-bottom: 0.8rem;
@@ -159,19 +253,40 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     margin-right: 0.4rem;
     border-radius: 3px;
     text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 0.2px;
   }
   .product-title {
-    font-size: 1.9rem;
+    font-size: 1.8rem;
     font-weight: 800;
     line-height: 1.3;
     color: var(--black);
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.8rem;
   }
-  .product-sku {
+  
+  /* OE Number 独特高亮标徽样式 */
+  .oe-highlight-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background-color: #fbf1f1;
+    border: 1px solid var(--primary-red);
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    margin-bottom: 1.2rem;
+  }
+  .oe-label {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: var(--primary-red);
+  }
+  .oe-value {
     font-size: 0.85rem;
-    color: var(--dark-gray);
-    margin-bottom: 1rem;
+    font-family: var(--font-mono, monospace);
+    color: var(--black);
+    user-select: all; /* 方便采购商双击一键复制 */
   }
+
   .price-row {
     display: flex;
     align-items: center;
@@ -184,7 +299,7 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     color: var(--primary-red);
   }
   .product-price-inquire {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--dark-gray);
   }
@@ -202,26 +317,59 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     line-height: 1.7;
     margin-bottom: 1.8rem;
   }
+
+  /* 询盘双通道按钮组样式 */
+  .action-buttons-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
   .btn-inquire {
     display: inline-block;
     background-color: var(--primary-red);
     color: #fff;
-    padding: 0.9rem 2rem;
+    padding: 0.85rem 1.8rem;
     font-weight: bold;
+    border-radius: 4px;
+    transition: background 0.2s;
   }
   .btn-inquire:hover {
-    opacity: 0.9;
+    background-color: var(--dark-red);
   }
+  .btn-whatsapp-inquire {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: #25d366; /* WhatsApp 经典绿色 */
+    color: #fff;
+    padding: 0.85rem 1.8rem;
+    font-weight: bold;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.2s;
+  }
+  .btn-whatsapp-inquire:hover {
+    background-color: #20ba5a;
+    transform: translateY(-1px);
+  }
+  .wa-btn-icon {
+    width: 18px;
+    height: 18px;
+  }
+
   .specs-section, .description-section {
     border-top: 1px solid var(--border-color);
     padding-top: 2rem;
     margin-bottom: 2.5rem;
   }
   .specs-section h2, .description-section h2 {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 800;
     margin-bottom: 1.2rem;
     color: var(--black);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
   }
   .specs-table {
     width: 100%;
@@ -246,5 +394,47 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     margin-bottom: 1.3rem;
     line-height: 1.8;
     color: #333;
+    font-size: 1rem;
+  }
+
+  /* B2B 专业的采购承诺背书卡片样式 */
+  .b2b-guarantee-card {
+    background: var(--light-gray);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 2rem;
+    margin-top: 4rem;
+  }
+  .guarantee-header h4 {
+    font-size: 1.1rem;
+    color: var(--black);
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--primary-red);
+    display: inline-block;
+    padding-bottom: 0.2rem;
+  }
+  .guarantee-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .guarantee-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .guarantee-col h5 {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--black);
+    margin-bottom: 0.5rem;
+  }
+  .guarantee-col p {
+    font-size: 0.85rem;
+    color: var(--dark-gray);
+    line-height: 1.6;
+    margin: 0;
   }
 </style>
