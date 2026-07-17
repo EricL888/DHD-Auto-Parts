@@ -113,15 +113,17 @@ const recentPosts = allPosts.slice(0, 2);
       <p>Replacement body elements, lighting, suspension kits, and structural components for Model 3, Model Y, Model S, and Model X.</p>
     </div>
 
-    <!-- 方案三：动态提取真实的 Tesla 车型分类，100% 对应后台数据 -->
+    <!-- 方案三 + 微调 1：特斯拉车型快捷平台入口 (移动端平滑横向滚动) -->
     <div class="quick-platforms">
       <span class="platforms-label">Quick Search:</span>
-      <a href="/products/category/tesla" class="platform-tag">Tesla (All)</a>
-      {teslaSubcats.map((sub) => (
-        <a href={`/products/category/${sub.pathSlugs.join('/')}`} class="platform-tag">
-          {sub.name}
-        </a>
-      ))}
+      <div class="platforms-list">
+        <a href="/products/category/tesla" class="platform-tag">Tesla (All)</a>
+        {teslaSubcats.map((sub) => (
+          <a href={`/products/category/${sub.pathSlugs.join('/')}`} class="platform-tag">
+            {sub.name}
+          </a>
+        ))}
+      </div>
     </div>
 
     <div class="product-grid">
@@ -154,15 +156,17 @@ const recentPosts = allPosts.slice(0, 2);
       <p>Precision-made structural, steering, and electrical parts for Atto 3, Dolphin, Seal, Song Plus, and Seal U platforms.</p>
     </div>
 
-    <!-- 方案三：动态提取真实的 BYD 车型分类，100% 对应后台数据 -->
+    <!-- 方案三 + 微调 1：比亚迪车型快捷平台入口 (移动端平滑横向滚动) -->
     <div class="quick-platforms">
       <span class="platforms-label">Quick Search:</span>
-      <a href="/products/category/byd" class="platform-tag">BYD (All)</a>
-      {bydSubcats.map((sub) => (
-        <a href={`/products/category/${sub.pathSlugs.join('/')}`} class="platform-tag">
-          {sub.name}
-        </a>
-      ))}
+      <div class="platforms-list">
+        <a href="/products/category/byd" class="platform-tag">BYD (All)</a>
+        {bydSubcats.map((sub) => (
+          <a href={`/products/category/${sub.pathSlugs.join('/')}`} class="platform-tag">
+            {sub.name}
+          </a>
+        ))}
+      </div>
     </div>
     
     {bydProducts.length > 0 ? (
@@ -428,15 +432,15 @@ const recentPosts = allPosts.slice(0, 2);
     color: var(--dark-gray);
   }
 
-  /* 快捷平台标签带样式 */
+  /* 快捷平台标签带基本布局 (PC端默认) */
   .quick-platforms {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 0.7rem;
-    flex-wrap: wrap;
     margin: 0 auto 3rem;
     max-width: var(--max-width);
+    padding: 0 1rem;
   }
   .platforms-label {
     font-size: 0.85rem;
@@ -444,6 +448,13 @@ const recentPosts = allPosts.slice(0, 2);
     color: var(--dark-gray);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .platforms-list {
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .platform-tag {
     background-color: #fff;
@@ -455,12 +466,41 @@ const recentPosts = allPosts.slice(0, 2);
     text-decoration: none;
     border-radius: 4px;
     transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .platform-tag:hover {
     border-color: var(--primary-red);
     color: var(--primary-red);
     background-color: #fbf1f1;
     transform: translateY(-1px);
+  }
+
+  /* 移动端横向平滑滚动样式微调 (微调建议 1) */
+  @media (max-width: 768px) {
+    .quick-platforms {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      padding: 0 1.5rem;
+    }
+    .platforms-list {
+      width: 100%;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px; /* 留出微弱间距避免滚动裁剪 */
+    }
+    /* 在移动设备上完全隐藏滚动条，保持页面整洁 */
+    .platforms-list::-webkit-scrollbar {
+      display: none;
+    }
+    .platforms-list {
+      -ms-overflow-style: none; /* IE & Edge */
+      scrollbar-width: none; /* Firefox */
+    }
   }
 
   .product-grid {
@@ -476,7 +516,7 @@ const recentPosts = allPosts.slice(0, 2);
     }
   }
 
-  /* 产品卡片对齐 */
+  /* 产品展示卡片对齐与文字截断 */
   .product-card {
     background: #fff;
     border: 1px solid var(--border-color);
