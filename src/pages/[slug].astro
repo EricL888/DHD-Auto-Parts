@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 
 const { page } = Astro.props;
 const isContactPage = page.data.slug === 'contact';
+const isAboutPage = page.data.slug === 'about';
 ---
 <BaseLayout title={`${page.data.title} - DHD EV Parts`} description={page.data.content ? page.data.content.substring(0, 150) : page.data.title}>
   <article class="static-page">
@@ -31,6 +32,32 @@ const isContactPage = page.data.slug === 'contact';
             return <p>{paragraph}</p>;
           })}
         </div>
+      )}
+
+      {isAboutPage && (
+        <section id="certifications" class="certifications-section">
+          <h2>Certified Manufacturing Partner Network</h2>
+          <p class="cert-intro">
+            Every product line we distribute is sourced from vetted factories holding recognized
+            quality certifications, including <strong>IATF 16949</strong> and <strong>ISO 9001</strong>.
+            Below is a sample of certification records from partner factories across our core
+            component categories &mdash; ignition, filtration, sensors, clutch, suspension, braking,
+            steering, throttle, oil systems, and cylinder heads.
+          </p>
+          <img
+            src="/images/certificates/factory-certificates.png"
+            alt="IATF 16949 and ISO 9001 quality certifications held by DHD EV Parts partner factories"
+            width="2070"
+            height="760"
+            loading="lazy"
+            class="cert-image"
+          />
+          <p class="cert-note">
+            Certificates are issued directly to the respective manufacturing partners. Full-resolution
+            copies and factory audit reports are available on request &mdash;
+            <a href="/contact">contact our sourcing team</a>.
+          </p>
+        </section>
       )}
 
       {isContactPage && (
@@ -115,6 +142,46 @@ const isContactPage = page.data.slug === 'contact';
   .page-content { line-height: 1.8; font-size: 1.05rem; color: #333; }
   .rich-text p { margin-bottom: 1.4rem; }
   .empty-note { color: var(--dark-gray); font-style: italic; }
+
+  /* 证书板块样式 */
+  .certifications-section {
+    margin-top: 1rem;
+    padding: 2rem;
+    background-color: var(--light-gray);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+  }
+  .certifications-section h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    color: var(--black);
+  }
+  .cert-intro {
+    font-size: 0.95rem;
+    color: var(--dark-gray);
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+  }
+  .cert-image {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: #fff;
+  }
+  .cert-note {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--dark-gray);
+  }
+  .cert-note a {
+    color: var(--primary-red);
+    font-weight: 600;
+  }
+  .cert-note a:hover {
+    text-decoration: underline;
+  }
 
   /* 表单区域样式 */
   .contact-form-section {
