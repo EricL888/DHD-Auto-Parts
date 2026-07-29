@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Page Not Found - DHD EV Parts"
+  description="The page you are looking for doesn't exist. Browse our EV parts catalog or contact our sourcing team directly."
+  noindex={true}
+>
+  <section class="not-found">
+    <p class="code">404</p>
+    <h1>Page Not Found</h1>
+    <p class="hint">
+      The page you're looking for may have been moved or no longer exists.
+      Try browsing our product catalog, or reach out directly for sourcing help.
+    </p>
+    <div class="actions">
+      <a href="/products" class="btn-primary">Browse Products</a>
+      <a href="/contact" class="btn-secondary">Contact Us</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 6rem 1.5rem;
+    text-align: center;
+  }
+  .code {
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--primary-red);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--black);
+    margin-bottom: 1rem;
+  }
+  .hint {
+    color: var(--dark-gray);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 0.85rem 2rem;
+    font-weight: bold;
+    border-radius: 4px;
+  }
+  .btn-secondary {
+    background-color: var(--black);
+    color: #fff;
+    padding: 0.85rem 2rem;
+    font-weight: bold;
+    border-radius: 4px;
+  }
+</style>
