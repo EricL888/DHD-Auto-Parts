@@ -1,10 +1,27 @@
 ---
 import '../styles/global.css';
+
 export interface Props {
   title: string;
   description?: string;
+  /** 分享卡片图片路径，相对站点根目录，例如 "/images/hero-bg.png" */
+  image?: string;
+  /** 用于 og:type 和触发对应 JSON-LD 结构化数据类型 */
+  type?: 'website' | 'article' | 'product';
+  /** 特殊页面（如分页 page 2+ 或临时页）可设为 true 避免被收录 */
+  noindex?: boolean;
 }
-const { title, description = "DHD EV Parts - One-Stop EV Parts Supplier for Tesla, BYD and other leading EV brands." } = Astro.props;
+
+const {
+  title,
+  description = "DHD EV Parts - One-Stop EV Parts Supplier for Tesla, BYD and other leading EV brands.",
+  image = "/images/hero-bg.png",
+  type = "website",
+  noindex = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(image, Astro.site);
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -13,6 +30,23 @@ const navLinks = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "DHD Auto Trading Co., Ltd.",
+  "url": Astro.site?.toString(),
+  "logo": new URL("/favicon.svg", Astro.site).toString(),
+  "email": "eric@dhd-mfg.com",
+  "sameAs": [],
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "No. 2688 Desheng Road, Qiantang District",
+    "addressLocality": "Hangzhou",
+    "addressRegion": "Zhejiang",
+    "addressCountry": "CN",
+  },
+};
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -21,15 +55,43 @@ const navLinks = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content={description} />
   <title>{title}</title>
-  
+
+  <link rel="canonical" href={canonicalURL} />
+  {noindex && <meta name="robots" content="noindex,nofollow" />}
+
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content={type === 'product' ? 'website' : type} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImageURL} />
+  <meta property="og:url" content={canonicalURL} />
+  <meta property="og:site_name" content="DHD EV Parts" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageURL} />
+
+  <!-- 组织级结构化数据，全站每页都带一份，便于品牌知识图谱收录 -->
+  <script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
+
+  <!--
+    Cloudflare Web Analytics：
+    去 Cloudflare Dashboard -> Analytics -> Web Analytics 里生成你自己的 token，
+    把下面这行的 data-cf-beacon 换成你的真实 token 后取消注释即可。
+    这个比 GA4 更轻量，不写 cookie，不影响 Core Web Vitals。
+  -->
+  <!-- <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "你的token"}'></script> -->
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <a href="/" class="logo">DHD <span>EV PARTS</span></a>
-      
+
       <!-- 手机端专用的导航汉堡按钮 -->
       <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="false">
         <span class="nav-bar"></span>
@@ -79,10 +141,10 @@ const navLinks = [
     </div>
   </footer>
 
-  <a 
-    href="https://wa.me/8617156076767" 
-    class="whatsapp-float-btn" 
-    target="_blank" 
+  <a
+    href="https://wa.me/8617156076767"
+    class="whatsapp-float-btn"
+    target="_blank"
     rel="noopener noreferrer"
     aria-label="Chat with DHD EV Parts on WhatsApp"
     title="Chat with us via WhatsApp"
@@ -123,7 +185,7 @@ const navLinks = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap; /* 允许在移动端垂直折行 */
+    flex-wrap: wrap;
     gap: 1rem;
     position: relative;
   }
@@ -138,9 +200,6 @@ const navLinks = [
     color: var(--primary-red);
   }
 
-  /* 
-    移动端三条杠按钮默认隐藏（PC端） 
-  */
   .nav-toggle {
     display: none;
   }
@@ -161,15 +220,11 @@ const navLinks = [
     color: var(--primary-red);
   }
 
-  /* 
-    移动端响应式设计（折叠顶栏） 
-  */
   @media (max-width: 768px) {
     .header-inner {
       padding: 0.9rem 1.5rem;
     }
 
-    /* 激活三条横杠按钮 */
     .nav-toggle {
       display: flex;
       flex-direction: column;
@@ -183,7 +238,7 @@ const navLinks = [
       z-index: 52;
       outline: none;
     }
-    
+
     .nav-bar {
       display: block;
       width: 100%;
@@ -193,7 +248,6 @@ const navLinks = [
       transform-origin: center;
     }
 
-    /* 三条横杠变 X 号动画 */
     .nav-toggle.open .nav-bar:nth-child(1) {
       transform: translateY(6.5px) rotate(45deg);
     }
@@ -205,19 +259,15 @@ const navLinks = [
       transform: translateY(-6.5px) rotate(-45deg);
     }
 
-    /* 
-      移动端导航下拉区域 
-      采用非绝对定位，优雅撑开高度
-    */
     .main-nav {
-      display: none; /* 默认隐藏 */
+      display: none;
       width: 100%;
-      order: 3; /* 排布在 Logo 和按钮的正下方 */
+      order: 3;
       box-sizing: border-box;
     }
 
     .main-nav.open {
-      display: block; /* 展开状态 */
+      display: block;
     }
 
     .main-nav ul {
@@ -236,7 +286,7 @@ const navLinks = [
       padding: 0.8rem 0;
       width: 100%;
       font-size: 0.95rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08); /* 加深低对比度的分割线 */
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .main-nav ul li:last-child a {
@@ -304,7 +354,7 @@ const navLinks = [
     right: 25px;
     width: 60px;
     height: 60px;
-    background-color: #25d366; 
+    background-color: #25d366;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -315,7 +365,7 @@ const navLinks = [
     cursor: pointer;
     text-decoration: none;
   }
-  
+
   .whatsapp-float-btn:hover {
     transform: scale(1.1);
     box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
@@ -324,7 +374,7 @@ const navLinks = [
   .whatsapp-svg-icon {
     width: 32px;
     height: 32px;
-    fill: #ffffff; 
+    fill: #ffffff;
   }
 
   @media (max-width: 768px) {
