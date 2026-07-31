@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { resolveImage } from '../../lib/images';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -48,19 +49,22 @@ const encodedMsg = encodeURIComponent(
 );
 const whatsappUrl = `https://wa.me/8617156076767?text=${encodedMsg}`;
 
-const mainImage = product.data.local_images && product.data.local_images.length > 0
-  ? `/images/${product.data.local_images[0]}`
-  : product.data.images && product.data.images.length > 0
-  ? product.data.images[0]
-  : null;
+const mainImage = await resolveImage(
+  product.data.local_images?.[0],
+  product.data.images?.[0],
+  { width: 800 }
+);
 
-const galleryImages = product.data.local_images && product.data.local_images.length > 1
+const galleryImagePaths = product.data.local_images && product.data.local_images.length > 1
   ? product.data.local_images.slice(1)
   : [];
+const galleryImages = await Promise.all(
+  galleryImagePaths.map((p) => resolveImage(p, null, { width: 140 }))
+);
 
 const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 0;
 ---
-<BaseLayout title={`${cleanTitle} - DHD EV Parts`} description={product.data.short_description || cleanTitle}>
+<BaseLayout title={`${cleanTitle} - DHD EV Parts`} description={product.data.short_description || cleanTitle} image={mainImage?.src} type="product">
   <article class="product-wrapper">
     <div class="breadcrumb">
       <a href="/">Home</a> &gt; <a href="/products">Products</a> &gt; <span class="active-crumb">{cleanTitle}</span>

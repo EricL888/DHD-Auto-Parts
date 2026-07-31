@@ -1,30 +1,37 @@
 ---
 import '../styles/global.css';
+import { resolveImage } from '../lib/images';
 
 export interface Props {
   title: string;
   description?: string;
-  /** 分享卡片图片路径，相对站点根目录，例如 "/images/hero-bg.png" */
+  /** 分享卡片图片：已解析好的图片 URL（页面用 resolveImage() 生成后传入），不传则用默认 Hero 图 */
   image?: string;
   /** 用于 og:type 和触发对应 JSON-LD 结构化数据类型 */
   type?: 'website' | 'article' | 'product';
   /** 特殊页面（如分页 page 2+ 或临时页）可设为 true 避免被收录 */
   noindex?: boolean;
-  /** 首屏关键图片路径，会插入 <link rel="preload"> 加速 LCP，仅在页面确有首屏大图时传入 */
+  /** 首屏关键图片：已解析好的图片 URL，会插入 <link rel="preload"> 加速 LCP */
   preloadImage?: string;
 }
 
 const {
   title,
   description = "DHD EV Parts - One-Stop EV Parts Supplier for Tesla, BYD and other leading EV brands.",
-  image = "/images/hero-bg.png",
+  image,
   type = "website",
   noindex = false,
   preloadImage,
 } = Astro.props;
 
+let resolvedImage = image;
+if (!resolvedImage) {
+  const defaultOg = await resolveImage('hero-bg.png', null, { width: 1200 });
+  resolvedImage = defaultOg?.src;
+}
+
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImageURL = new URL(image, Astro.site);
+const ogImageURL = resolvedImage ? new URL(resolvedImage, Astro.site) : undefined;
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -70,7 +77,7 @@ const organizationJsonLd = {
   <meta property="og:type" content={type === 'product' ? 'website' : type} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={ogImageURL} />
+  {ogImageURL && <meta property="og:image" content={ogImageURL} />}
   <meta property="og:url" content={canonicalURL} />
   <meta property="og:site_name" content="DHD EV Parts" />
 
@@ -78,7 +85,7 @@ const organizationJsonLd = {
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={ogImageURL} />
+  {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
 
   <!-- 组织级结构化数据，全站每页都带一份，便于品牌知识图谱收录 -->
   <script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
