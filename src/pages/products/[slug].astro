@@ -70,7 +70,7 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
       <div class="product-gallery">
         <div class="main-img-container">
           {mainImage ? (
-            <img src={mainImage} alt={cleanTitle} class="main-img" />
+            <img src={mainImage} alt={cleanTitle} class="main-img" loading="eager" fetchpriority="high" width="500" height="380" />
           ) : (
             <div class="placeholder-box">No Product Image</div>
           )}
@@ -78,7 +78,7 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
         {galleryImages.length > 0 && (
           <div class="thumb-row">
             {galleryImages.map((img) => (
-              <img src={`/images/${img}`} alt={cleanTitle} class="thumb-img" />
+              <img src={`/images/${img}`} alt={cleanTitle} class="thumb-img" loading="lazy" width="70" height="70" />
             ))}
           </div>
         )}

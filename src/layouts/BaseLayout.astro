@@ -10,6 +10,8 @@ export interface Props {
   type?: 'website' | 'article' | 'product';
   /** 特殊页面（如分页 page 2+ 或临时页）可设为 true 避免被收录 */
   noindex?: boolean;
+  /** 首屏关键图片路径，会插入 <link rel="preload"> 加速 LCP，仅在页面确有首屏大图时传入 */
+  preloadImage?: string;
 }
 
 const {
@@ -18,6 +20,7 @@ const {
   image = "/images/hero-bg.png",
   type = "website",
   noindex = false,
+  preloadImage,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -58,6 +61,7 @@ const organizationJsonLd = {
 
   <link rel="canonical" href={canonicalURL} />
   {noindex && <meta name="robots" content="noindex,nofollow" />}
+  {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />

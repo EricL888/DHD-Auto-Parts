@@ -48,7 +48,7 @@ const allPosts = await getCollection('posts');
 const recentPosts = allPosts.slice(0, 2);
 ---
 
-<BaseLayout title="One-Stop EV Parts Supplier - DHD EV Parts">
+<BaseLayout title="One-Stop EV Parts Supplier - DHD EV Parts" preloadImage="/images/hero-bg.png">
   
   <section class="hero-section">
     <div class="hero-content">
@@ -142,7 +142,7 @@ const recentPosts = allPosts.slice(0, 2);
         return (
           <div class="product-card">
             <div class="card-img-wrapper">
-              {img && <img src={img} alt={prod.data.title} class="card-img" />}
+              {img && <img src={img} alt={prod.data.title} class="card-img" loading="lazy" width="300" height="220" />}
             </div>
             <div class="card-body">
               <h4>{prod.data.title}</h4>
@@ -186,7 +186,7 @@ const recentPosts = allPosts.slice(0, 2);
           return (
             <div class="product-card">
               <div class="card-img-wrapper">
-                {img && <img src={img} alt={prod.data.title} class="card-img" />}
+                {img && <img src={img} alt={prod.data.title} class="card-img" loading="lazy" width="300" height="220" />}
               </div>
               <div class="card-body">
                 <h4>{prod.data.title}</h4>
@@ -232,7 +232,7 @@ const recentPosts = allPosts.slice(0, 2);
           : null;
         return (
           <div class="blog-card">
-            {img && <img src={img} alt={post.data.title} class="blog-card-img" />}
+            {img && <img src={img} alt={post.data.title} class="blog-card-img" loading="lazy" width="400" height="240" />}
             <div class="blog-card-body">
               <h4>{post.data.title}</h4>
               <p class="blog-card-date">{new Date(post.data.date).toLocaleDateString()}</p>
