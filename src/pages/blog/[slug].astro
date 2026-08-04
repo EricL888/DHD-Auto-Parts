@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { resolveImage } from '../../lib/images';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -12,13 +13,13 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 
-const imageSrc = post.data.local_image
-  ? `/images/${post.data.local_image}`
-  : post.data.featured_image
-  ? post.data.featured_image
-  : null;
+const imageSrc = await resolveImage(
+  post.data.local_image,
+  post.data.featured_image,
+  { width: 800 }
+);
 ---
-<BaseLayout title={`${post.data.title} - DHD EV Parts Blog`} description={post.data.content ? post.data.content.substring(0, 150) : ""}>
+<BaseLayout title={`${post.data.title} - DHD EV Parts Blog`} description={post.data.content ? post.data.content.substring(0, 150) : ""} image={imageSrc?.src} type="article">
   <article class="blog-wrapper">
     <div class="breadcrumb">
       <a href="/">Home</a> &gt; <a href="/blog">Blog</a> &gt; <span>Article</span>
@@ -36,7 +37,7 @@ const imageSrc = post.data.local_image
     </header>
     {imageSrc && (
       <div class="featured-image-container">
-        <img src={imageSrc} alt={post.data.title} class="featured-img" />
+        <img src={imageSrc.src} alt={post.data.title} class="featured-img" loading="eager" fetchpriority="high" width={imageSrc.width || 800} height={imageSrc.height || 450} />
       </div>
     )}
     <div class="post-content">
