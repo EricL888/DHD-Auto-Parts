@@ -1,0 +1,88 @@
+---
+import type { ContentBlock } from '../lib/productContent';
+
+interface Props {
+  blocks: ContentBlock[];
+}
+const { blocks } = Astro.props;
+---
+{blocks.map((block) => {
+  if (block.type === 'heading') {
+    return <h3 class="content-heading">{block.text}</h3>;
+  }
+  if (block.type === 'paragraph') {
+    return <p>{block.text}</p>;
+  }
+  if (block.type === 'steps') {
+    return (
+      <ol class="content-steps">
+        {block.items.map((item) => <li>{item}</li>)}
+      </ol>
+    );
+  }
+  if (block.type === 'faq') {
+    return (
+      <div class="content-faq">
+        {block.items.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    );
+  }
+  return null;
+})}
+
+<style>
+  .content-heading {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--black);
+    margin: 1.8rem 0 0.8rem;
+  }
+  .content-steps {
+    margin: 0 0 1.3rem 1.2rem;
+    padding: 0;
+  }
+  .content-steps li {
+    margin-bottom: 0.6rem;
+    line-height: 1.7;
+    color: #333;
+  }
+  .content-faq {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.3rem;
+  }
+  .faq-item {
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.8rem 1rem;
+    background: #fafafa;
+  }
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--black);
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary::before {
+    content: '+ ';
+    color: var(--primary-red);
+    font-weight: 800;
+  }
+  .faq-item[open] summary::before {
+    content: '– ';
+  }
+  .faq-item p {
+    margin: 0.6rem 0 0;
+    color: var(--dark-gray);
+    line-height: 1.6;
+  }
+</style>

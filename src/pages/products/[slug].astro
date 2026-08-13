@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { resolveImage } from '../../lib/images';
+import { parseDescription } from '../../lib/productContent';
+import ContentBlocks from '../../components/ContentBlocks.astro';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -27,21 +29,12 @@ if (!extractedOE && product.data.description) {
   }
 }
 
-// 3. 正文清洗：自动过滤掉结尾不太规范的口语化文案 (如 "pls email us" 等)
-const cleanDescriptionParagraphs = product.data.description
-  ? product.data.description.split('\n')
-      .map(p => p.trim())
-      .filter(p => {
-        const lower = p.toLowerCase();
-        return !(
-          lower === "" ||
-          lower.includes('pls email us') ||
-          lower.includes('pls contact us') ||
-          lower.includes('if you need more auto parts outside') ||
-          lower.includes('our catalog for')
-        );
-      })
-  : [];
+// 3. 正文解析：拆分成标题/段落/步骤列表/FAQ 四种区块类型，分别渲染
+const descriptionBlocks = parseDescription(product.data.description);
+const isLongDescription = (product.data.description?.length || 0) > 1500;
+const PREVIEW_BLOCK_COUNT = 3;
+const previewBlocks = isLongDescription ? descriptionBlocks.slice(0, PREVIEW_BLOCK_COUNT) : descriptionBlocks;
+const restBlocks = isLongDescription ? descriptionBlocks.slice(PREVIEW_BLOCK_COUNT) : [];
 
 // 4. 拼接高转化率的专属 WhatsApp 询价链接
 const encodedMsg = encodeURIComponent(
@@ -148,13 +141,19 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
       </section>
     )}
 
-    {cleanDescriptionParagraphs.length > 0 && (
+    {descriptionBlocks.length > 0 && (
       <section class="description-section">
         <h2>Product Details</h2>
         <div class="rich-text">
-          {cleanDescriptionParagraphs.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
+          <ContentBlocks blocks={previewBlocks} />
+          {restBlocks.length > 0 && (
+            <details class="desc-toggle">
+              <summary class="desc-toggle-btn">View Full Details</summary>
+              <div class="desc-toggle-content">
+                <ContentBlocks blocks={restBlocks} />
+              </div>
+            </details>
+          )}
         </div>
       </section>
     )}
@@ -399,6 +398,44 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
     line-height: 1.8;
     color: #333;
     font-size: 1rem;
+  }
+
+  /* 长描述展开/收起交互样式 */
+  .desc-toggle {
+    margin-top: 0.5rem;
+  }
+  .desc-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--primary-red);
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .desc-toggle-btn::-webkit-details-marker {
+    display: none;
+  }
+  .desc-toggle-btn::after {
+    content: '↓';
+    transition: transform 0.2s;
+  }
+  .desc-toggle[open] .desc-toggle-btn::after {
+    transform: rotate(180deg);
+  }
+  .desc-toggle-btn:hover {
+    background: var(--primary-red);
+    color: #fff;
+  }
+  .desc-toggle-content {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
   }
 
   /* B2B 专业的采购承诺背书卡片样式 */
