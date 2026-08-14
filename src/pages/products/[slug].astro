@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { resolveImage } from '../../lib/images';
-import { parseDescription, hasMeaningfulContent } from '../../lib/productContent';
+import { parseDescription, hasMeaningfulContent, buildFallbackSummary } from '../../lib/productContent';
 import ContentBlocks from '../../components/ContentBlocks.astro';
 
 export async function getStaticPaths() {
@@ -31,11 +31,20 @@ if (!extractedOE && product.data.description) {
 
 // 3. 正文解析：拆分成标题/段落/步骤列表/FAQ 四种区块类型，分别渲染
 // 传入标题和 OE 号作为上下文，过滤掉正文里单纯重复这两处信息的行
-const descriptionBlocks = parseDescription(product.data.description, {
+const rawDescriptionBlocks = parseDescription(product.data.description, {
   title: cleanTitle,
   oeNumber: extractedOE,
 });
-const showDescriptionSection = hasMeaningfulContent(descriptionBlocks);
+// 原始内容不够格时，用产品自身数据拼接专属摘要，保证板块始终有实质内容且不重复
+const descriptionBlocks = hasMeaningfulContent(rawDescriptionBlocks)
+  ? rawDescriptionBlocks
+  : buildFallbackSummary({
+      title: cleanTitle,
+      categories: product.data.categories,
+      oeNumber: extractedOE,
+      availability: product.data.price_availability,
+    });
+const showDescriptionSection = true;
 const isLongDescription = (product.data.description?.length || 0) > 1500;
 const PREVIEW_BLOCK_COUNT = 3;
 const previewBlocks = isLongDescription ? descriptionBlocks.slice(0, PREVIEW_BLOCK_COUNT) : descriptionBlocks;

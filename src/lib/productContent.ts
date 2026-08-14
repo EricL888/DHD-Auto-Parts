@@ -132,3 +132,34 @@ export function hasMeaningfulContent(blocks: ContentBlock[]): boolean {
   if (paragraphBlocks.length <= 2 && totalChars < 120) return false;
   return true;
 }
+
+interface FallbackSummaryInput {
+  title: string;
+  categories?: string[] | null;
+  oeNumber?: string;
+  availability?: string | null;
+}
+
+// 当产品原始描述清理完模板文字后内容不足时，
+// 用产品自身的结构化数据（分类/OE号/库存状态）拼接一段专属摘要，
+// 保证每个产品的文案都不重复，避免大量产品出现完全相同的通用文案
+export function buildFallbackSummary(input: FallbackSummaryInput): ContentBlock[] {
+  const { title, categories, oeNumber, availability } = input;
+
+  const vehicleContext = categories && categories.length > 0
+    ? categories.slice(0, 2).join(' ')
+    : null;
+
+  let sentence = `${title} is manufactured to match OE specifications`;
+  sentence += vehicleContext ? `, engineered for ${vehicleContext}.` : '.';
+
+  if (oeNumber) {
+    sentence += ` OE reference number: ${oeNumber}.`;
+  }
+
+  sentence += availability === 'instock'
+    ? ' Currently in stock and ready for wholesale export.'
+    : ' Available to order for wholesale export with flexible MOQ.';
+
+  return [{ type: 'paragraph', text: sentence }];
+}
