@@ -143,14 +143,28 @@ interface FallbackSummaryInput {
 // 当产品原始描述清理完模板文字后内容不足时，
 // 用产品自身的结构化数据（分类/OE号/库存状态）拼接一段专属摘要，
 // 保证每个产品的文案都不重复，避免大量产品出现完全相同的通用文案
+// 后台用来兜底归类的笼统标签，不适合原样展示给买家
+const GENERIC_CATEGORY_RE = /^other\s*ev\s*brand$/i;
+
+// 清理标题尾部可能混入的多余符号/空白（如 "Name (Left/Right)   /"）
+function cleanTitleForSummary(title: string): string {
+  return title
+    .replace(/[\s\/\-,]+$/g, '')
+    // 标题里如果嵌了第二串"点号分隔的OE变体号"（如 EKEB-xxx.15132678-00），只保留到那串代码之前
+    .replace(/\s+[A-Z0-9]{4,}[-\.][A-Z0-9\.\-]{4,}$/i, '')
+    .trim();
+}
+
 export function buildFallbackSummary(input: FallbackSummaryInput): ContentBlock[] {
   const { title, categories, oeNumber, availability } = input;
+  const cleanedTitle = cleanTitleForSummary(title);
 
-  const vehicleContext = categories && categories.length > 0
-    ? categories.slice(0, 2).join(' ')
+  const meaningfulCategories = (categories || []).filter((c) => !GENERIC_CATEGORY_RE.test(c));
+  const vehicleContext = meaningfulCategories.length > 0
+    ? meaningfulCategories.slice(0, 2).join(' ')
     : null;
 
-  let sentence = `${title} is manufactured to match OE specifications`;
+  let sentence = `${cleanedTitle} is manufactured to match OE specifications`;
   sentence += vehicleContext ? `, engineered for ${vehicleContext}.` : '.';
 
   if (oeNumber) {
