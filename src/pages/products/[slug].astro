@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { resolveImage } from '../../lib/images';
-import { parseDescription } from '../../lib/productContent';
+import { parseDescription, hasMeaningfulContent } from '../../lib/productContent';
 import ContentBlocks from '../../components/ContentBlocks.astro';
 
 export async function getStaticPaths() {
@@ -30,7 +30,12 @@ if (!extractedOE && product.data.description) {
 }
 
 // 3. 正文解析：拆分成标题/段落/步骤列表/FAQ 四种区块类型，分别渲染
-const descriptionBlocks = parseDescription(product.data.description);
+// 传入标题和 OE 号作为上下文，过滤掉正文里单纯重复这两处信息的行
+const descriptionBlocks = parseDescription(product.data.description, {
+  title: cleanTitle,
+  oeNumber: extractedOE,
+});
+const showDescriptionSection = hasMeaningfulContent(descriptionBlocks);
 const isLongDescription = (product.data.description?.length || 0) > 1500;
 const PREVIEW_BLOCK_COUNT = 3;
 const previewBlocks = isLongDescription ? descriptionBlocks.slice(0, PREVIEW_BLOCK_COUNT) : descriptionBlocks;
@@ -141,7 +146,7 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
       </section>
     )}
 
-    {descriptionBlocks.length > 0 && (
+    {showDescriptionSection && (
       <section class="description-section">
         <h2>Product Details</h2>
         <div class="rich-text">

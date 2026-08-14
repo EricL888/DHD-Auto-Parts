@@ -4,11 +4,20 @@ export type ContentBlock =
   | { type: 'steps'; items: string[] }
   | { type: 'faq'; items: { q: string; a: string }[] };
 
-const JUNK_PATTERNS = [
-  'pls email us',
-  'pls contact us',
-  'if you need more auto parts outside',
-  'our catalog for',
+// 全站跨产品重复出现的老网站模板文字/失效导流文字，统一过滤
+const JUNK_LINE_PATTERNS: RegExp[] = [
+  /^Competition product\s*\(\s*aftermarket\s*\)/i,
+  /^For assembly, it is always advisable/i,
+  /^NB The image of the advertisement/i,
+  /^100% compatible with the original vehicle/i,
+  /^We are able to provide customers OEM\/ODM/i,
+  /^(Unified Package|Container Loading|Professional Package|Part Label & Barcode System|Installation Review)$/i,
+  /outside our website/i,
+  /^Related .*(Aftermarket|Spare) Parts/i,
+  /^You Might Also Like/i,
+  /^Our Catalog for/i,
+  /pls\s*email\s*us/i,
+  /pls\s*contact\s*us/i,
 ];
 
 const STEP_RE = /^\d+[\.\)]\s+/;
@@ -16,8 +25,25 @@ const Q_RE = /^Q\d*\s*[-–:]\s*(.+)/i;
 const A_RE = /^A\d*\s*[-–:]\s*(.+)/i;
 
 function isJunk(line: string): boolean {
-  const lower = line.toLowerCase();
-  return JUNK_PATTERNS.some((p) => lower.includes(p));
+  return JUNK_LINE_PATTERNS.some((p) => p.test(line));
+}
+
+function normalize(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function isDuplicateOfContext(line: string, title?: string, oeNumber?: string): boolean {
+  const normLine = normalize(line);
+  if (title) {
+    const normTitle = normalize(title);
+    if (normLine === normTitle) return true;
+    if (normLine.includes(normTitle) && normLine.length < normTitle.length + 20) return true;
+  }
+  if (oeNumber) {
+    const normOe = normalize(oeNumber);
+    if (/^(oe|oem|part)\s*(number|code)?\s*:?/i.test(line) && normLine.includes(normOe)) return true;
+  }
+  return false;
 }
 
 function looksLikeHeading(line: string, nextLine: string | undefined): boolean {
@@ -25,17 +51,23 @@ function looksLikeHeading(line: string, nextLine: string | undefined): boolean {
   if (/[.!?]$/.test(line)) return false;
   if (STEP_RE.test(line)) return false;
   if (Q_RE.test(line) || A_RE.test(line)) return false;
-  // 标题行通常比较短，且后面紧跟一段更长的正文
   return !!nextLine && nextLine.length > line.length;
 }
 
-export function parseDescription(raw: string | null | undefined): ContentBlock[] {
+interface ParseContext {
+  title?: string;
+  oeNumber?: string;
+}
+
+export function parseDescription(raw: string | null | undefined, context: ParseContext = {}): ContentBlock[] {
   if (!raw) return [];
 
   const lines = raw
     .split('\n')
     .map((l) => l.trim())
-    .filter((l) => l.length > 0 && !isJunk(l));
+    .filter((l) => l.length > 0)
+    .filter((l) => !isJunk(l))
+    .filter((l) => !isDuplicateOfContext(l, context.title, context.oeNumber));
 
   const blocks: ContentBlock[] = [];
   let i = 0;
@@ -43,7 +75,6 @@ export function parseDescription(raw: string | null | undefined): ContentBlock[]
   while (i < lines.length) {
     const line = lines[i];
 
-    // 连续的编号步骤合并成一个 steps 区块
     if (STEP_RE.test(line)) {
       const items: string[] = [];
       while (i < lines.length && STEP_RE.test(lines[i])) {
@@ -54,7 +85,6 @@ export function parseDescription(raw: string | null | undefined): ContentBlock[]
       continue;
     }
 
-    // FAQ 问答配对
     const qMatch = line.match(Q_RE);
     if (qMatch) {
       const items: { q: string; a: string }[] = [];
@@ -80,17 +110,25 @@ export function parseDescription(raw: string | null | undefined): ContentBlock[]
       continue;
     }
 
-    // 小节标题
     if (looksLikeHeading(line, lines[i + 1])) {
       blocks.push({ type: 'heading', text: line });
       i++;
       continue;
     }
 
-    // 普通段落
     blocks.push({ type: 'paragraph', text: line });
     i++;
   }
 
   return blocks;
+}
+
+export function hasMeaningfulContent(blocks: ContentBlock[]): boolean {
+  const paragraphBlocks = blocks.filter((b) => b.type === 'paragraph');
+  const hasStructured = blocks.some((b) => b.type === 'steps' || b.type === 'faq');
+  if (hasStructured) return true;
+  if (blocks.length === 0) return false;
+  const totalChars = paragraphBlocks.reduce((sum, b) => sum + (b as any).text.length, 0);
+  if (paragraphBlocks.length <= 2 && totalChars < 120) return false;
+  return true;
 }
