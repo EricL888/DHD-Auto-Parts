@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildCategoryTree, flattenNodes, type CategoryNode } from '../lib/categories';
 import { resolveImage } from '../lib/images';
+import { cleanProductTitle, getDisplayShortDescription } from '../lib/productContent';
 
 const allProducts = await getCollection('products');
 
@@ -161,8 +162,8 @@ const recentPostImages = await Promise.all(
               {img && <img src={img.src} alt={prod.data.title} class="card-img" loading="lazy" width={img.width || 300} height={img.height || 220} />}
             </div>
             <div class="card-body">
-              <h4>{prod.data.title}</h4>
-              <p>{prod.data.short_description || "High-quality aftermarket replacement part."}</p>
+              <h4>{cleanProductTitle(prod.data.title)}</h4>
+              <p>{getDisplayShortDescription(prod.data.short_description, cleanProductTitle(prod.data.title)) || "High-quality aftermarket replacement part."}</p>
               <a href={`/products/${prod.data.slug}`} class="card-link">View Details &gt;</a>
             </div>
           </div>
@@ -201,8 +202,8 @@ const recentPostImages = await Promise.all(
                 {img && <img src={img.src} alt={prod.data.title} class="card-img" loading="lazy" width={img.width || 300} height={img.height || 220} />}
               </div>
               <div class="card-body">
-                <h4>{prod.data.title}</h4>
-                <p>{prod.data.short_description || "High-quality aftermarket replacement part."}</p>
+                <h4>{cleanProductTitle(prod.data.title)}</h4>
+                <p>{getDisplayShortDescription(prod.data.short_description, cleanProductTitle(prod.data.title)) || "High-quality aftermarket replacement part."}</p>
                 <a href={`/products/${prod.data.slug}`} class="card-link">View Details &gt;</a>
               </div>
             </div>

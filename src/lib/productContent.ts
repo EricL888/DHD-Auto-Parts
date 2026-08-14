@@ -177,3 +177,26 @@ export function buildFallbackSummary(input: FallbackSummaryInput): ContentBlock[
 
   return [{ type: 'paragraph', text: sentence }];
 }
+
+const CYRILLIC_RE = /[\u0400-\u04FF]+/g;
+
+function normalizeForCompare(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// 全站统一的标题清洗：去除数据源里混入的西里尔字符
+export function cleanProductTitle(title: string | null | undefined): string {
+  return title ? title.replace(CYRILLIC_RE, '').trim() : '';
+}
+
+// 全站统一的短描述处理：清洗西里尔字符，且清洗后如果和标题重复/为空就返回 null（调用方据此决定是否显示这一行）
+export function getDisplayShortDescription(
+  shortDescription: string | null | undefined,
+  cleanTitle: string
+): string | null {
+  if (!shortDescription) return null;
+  const cleaned = shortDescription.replace(CYRILLIC_RE, '').trim();
+  if (!cleaned) return null;
+  if (normalizeForCompare(cleaned) === normalizeForCompare(cleanTitle)) return null;
+  return cleaned;
+}
