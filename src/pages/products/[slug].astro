@@ -20,6 +20,18 @@ const cleanTitle = product.data.title
   ? product.data.title.replace(/[\u0400-\u04FF]+/g, '').trim()
   : '';
 
+// 清洗短描述里可能混入的西里尔字符（部分产品数据源混进了俄语翻译词组）
+// 清洗后如果内容和标题重复或过短，就不单独展示这一行，避免冗余
+function normalizeForCompare(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+const rawShortDesc = product.data.short_description
+  ? product.data.short_description.replace(/[\u0400-\u04FF]+/g, '').trim()
+  : '';
+const showShortDesc = rawShortDesc.length > 0
+  && normalizeForCompare(rawShortDesc) !== normalizeForCompare(cleanTitle);
+const cleanShortDesc = rawShortDesc;
+
 // 2. 智能提取 OE Number / OEM (B2B 采购核对核心)
 let extractedOE = product.data.sku || "";
 if (!extractedOE && product.data.description) {
@@ -71,7 +83,7 @@ const galleryImages = await Promise.all(
 
 const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 0;
 ---
-<BaseLayout title={`${cleanTitle} - DHD EV Parts`} description={product.data.short_description || cleanTitle} image={mainImage?.src} type="product">
+<BaseLayout title={`${cleanTitle} - DHD EV Parts`} description={cleanShortDesc || cleanTitle} image={mainImage?.src} type="product">
   <article class="product-wrapper">
     <div class="breadcrumb">
       <a href="/">Home</a> &gt; <a href="/products">Products</a> &gt; <span class="active-crumb">{cleanTitle}</span>
@@ -122,8 +134,8 @@ const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 
           )}
         </div>
 
-        {product.data.short_description && (
-          <p class="product-short-desc">{product.data.short_description}</p>
+        {showShortDesc && (
+          <p class="product-short-desc">{cleanShortDesc}</p>
         )}
 
         <!-- 方案三：双通道询盘按钮 (Email + WhatsApp) 极大缩短买家决策路径 -->
