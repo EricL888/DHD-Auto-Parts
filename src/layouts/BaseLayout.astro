@@ -13,6 +13,8 @@ export interface Props {
   noindex?: boolean;
   /** 首屏关键图片：已解析好的图片 URL，会插入 <link rel="preload"> 加速 LCP */
   preloadImage?: string;
+  /** 额外的结构化数据（Product/BlogPosting/FAQPage 等），传单个对象或数组均可 */
+  extraJsonLd?: Record<string, any> | Record<string, any>[];
 }
 
 const {
@@ -22,7 +24,12 @@ const {
   type = "website",
   noindex = false,
   preloadImage,
+  extraJsonLd,
 } = Astro.props;
+
+const extraJsonLdList = extraJsonLd
+  ? (Array.isArray(extraJsonLd) ? extraJsonLd : [extraJsonLd])
+  : [];
 
 let resolvedImage = image;
 if (!resolvedImage) {
@@ -89,6 +96,11 @@ const organizationJsonLd = {
 
   <!-- 组织级结构化数据，全站每页都带一份，便于品牌知识图谱收录 -->
   <script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
+
+  <!-- 页面专属结构化数据（Product/BlogPosting/FAQPage 等），由子页面通过 extraJsonLd prop 传入 -->
+  {extraJsonLdList.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))}
 
   <!--
     Cloudflare Web Analytics：

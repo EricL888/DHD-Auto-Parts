@@ -82,8 +82,52 @@ const galleryImages = await Promise.all(
 );
 
 const hasSpecs = product.data.specs && Object.keys(product.data.specs).length > 0;
+
+// 结构化数据：Product schema
+// 价格字段全站均为空（纯询价制），因此 offers 不填 price，仅用 availability 表明库存状态，
+// 避免编造价格触发 Google 结构化数据校验问题
+const productPageUrl = new URL(`/products/${product.data.slug}`, Astro.site).toString();
+const productJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": cleanTitle,
+  "description": cleanShortDesc || cleanTitle,
+  ...(extractedOE ? { "sku": extractedOE, "mpn": extractedOE } : {}),
+  ...(mainImage ? { "image": new URL(mainImage.src, Astro.site).toString() } : {}),
+  "brand": { "@type": "Brand", "name": "DHD EV Parts" },
+  "offers": {
+    "@type": "Offer",
+    "url": productPageUrl,
+    "priceCurrency": "USD",
+    "availability": product.data.price_availability === "instock"
+      ? "https://schema.org/InStock"
+      : "https://schema.org/PreOrder",
+    "seller": { "@type": "Organization", "name": "DHD Auto Trading Co., Ltd." },
+    "businessFunction": "https://schema.org/Sell",
+  },
+};
+
+// 结构化数据：FAQPage schema（仅当正文里确实解析出了 FAQ 区块时才生成）
+const faqItems = descriptionBlocks
+  .filter((b) => b.type === 'faq')
+  .flatMap((b) => (b as { type: 'faq'; items: { q: string; a: string }[] }).items)
+  .filter((item) => item.q && item.a);
+
+const faqJsonLd = faqItems.length > 0
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": faqItems.map((item) => ({
+        "@type": "Question",
+        "name": item.q,
+        "acceptedAnswer": { "@type": "Answer", "text": item.a },
+      })),
+    }
+  : null;
+
+const productPageJsonLd = faqJsonLd ? [productJsonLd, faqJsonLd] : productJsonLd;
 ---
-<BaseLayout title={`${cleanTitle} - DHD EV Parts`} description={cleanShortDesc || cleanTitle} image={mainImage?.src} type="product">
+<BaseLayout title={`${cleanTitle} - DHD EV Parts`} description={cleanShortDesc || cleanTitle} image={mainImage?.src} type="product" extraJsonLd={productPageJsonLd}>
   <article class="product-wrapper">
     <div class="breadcrumb">
       <a href="/">Home</a> &gt; <a href="/products">Products</a> &gt; <span class="active-crumb">{cleanTitle}</span>
