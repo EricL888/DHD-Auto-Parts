@@ -9,6 +9,7 @@ import {
   productMatchesPath,
 } from "../../../lib/categories";
 import { resolveImage } from "../../../lib/images";
+import { cleanProductTitle } from "../../../lib/productContent";
 
 export async function getStaticPaths() {
   const products = await getCollection("products");
@@ -95,7 +96,7 @@ const categoryImages = await Promise.all(
                   )}
                 </div>
                 <div class="card-body">
-                  <div class="card-name">{product.data.title}</div>
+                  <div class="card-name">{cleanProductTitle(product.data.title)}</div>
                   {product.data.price && (
                     <div class="card-price">{product.data.price}</div>
                   )}
