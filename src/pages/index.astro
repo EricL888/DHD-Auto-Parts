@@ -46,7 +46,9 @@ const bydProducts = bydSlugs
   .map(slug => allProducts.find(p => p.data.slug === slug))
   .filter((p): p is NonNullable<typeof p> => !!p);
 
-const allPosts = await getCollection('posts');
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf()
+);
 const recentPosts = allPosts.slice(0, 2);
 
 // 预解析首页会用到的所有图片（Hero + 精选产品图 + 博客封面图）
